@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>快記 AI — 語音與發票智慧記帳</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .listening-ring::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 9999px;
+      background: rgba(239, 68, 68, 0.35);
+      animation: pulse-ring 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes scan-line {
+      0% { top: 8%; }
+      50% { top: 88%; }
+      100% { top: 8%; }
+    }
+    .scan-bar {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #10b981, transparent);
+      box-shadow: 0 0 12px #10b981;
+      animation: scan-line 1.6s ease-in-out infinite;
+    }
+  </style>
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="快記AI" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base font-bold tracking-tight text-slate-900 leading-tight truncate">快記 AI 記帳</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-settings" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
+          <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="ai-status-text" class="hidden sm:inline">內建引擎</span>
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-slate-500"></i>
+        </button>
+
+        <button id="btn-export-csv" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">匯出 CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Single-line Tab Bar -->
+    <div class="max-w-5xl mx-auto px-4">
+      <nav class="flex gap-1 border-t border-slate-100" aria-label="主選單">
+        <button data-tab="capture" type="button"
+          class="tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>快速記帳</span>
+        </button>
+        <button data-tab="ledger" type="button"
+          class="tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+          <i data-lucide="receipt" class="w-4 h-4"></i>
+          <span>消費明細</span>
+          <span id="badge-count" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-600 font-semibold">0</span>
+        </button>
+        <button data-tab="analytics" type="button"
+          class="tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+          <i data-lucide="pie-chart" class="w-4 h-4"></i>
+          <span>統計分析</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- Compact Monthly Summary Strip -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div class="lg:col-span-3 bg-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between text-slate-300 text-xs">
+          <span>累計總支出</span>
+          <i data-lucide="trending-up" class="w-3.5 h-3.5 text-emerald-400"></i>
+        </div>
+        <div class="mt-2">
+          <div id="kpi-total" class="text-2xl font-bold tracking-tight">NT$ 0</div>
+          <div id="kpi-tx-count" class="text-[11px] text-slate-400 mt-0.5">0 筆消費 · 0 個品項</div>
+        </div>
+      </div>
+
+      <div id="kpi-categories-grid" class="lg:col-span-9 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+    </section>
+
+    <!-- TAB 1: CAPTURE (VOICE + RECEIPT PHOTO) -->
+    <section id="view-capture" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- Voice Input Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="mic" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">語音智慧記帳</h2>
+                  <p class="text-xs text-slate-500">直接說出地點與品項金額，自動拆帳分類</p>
+                </div>
+              </div>
+              <span id="speech-support-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">支援中文語音</span>
+            </div>
+
+            <!-- Mic Trigger Area -->
+            <div class="mt-5 flex flex-col items-center justify-center py-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+              <button id="btn-voice-toggle" type="button"
+                class="relative w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-md flex items-center justify-center transition active:scale-95">
+                <i id="mic-icon" data-lucide="mic" class="w-7 h-7"></i>
+              </button>
+              <p id="voice-status" class="mt-3 text-xs font-medium text-slate-600">點擊麥克風開始說話，或直接在下方輸入</p>
+            </div>
+
+            <!-- Transcript / Manual Natural Language Input -->
+            <div class="mt-4">
+              <label for="voice-input-text" class="block text-xs font-medium text-slate-600 mb-1.5">口述內容（可編輯後解析）</label>
+              <div class="flex gap-2">
+                <input id="voice-input-text" type="text"
+                  placeholder="例：剛在全聯買鮮奶85元、吐司55元跟洗衣精199元"
+                  class="flex-1 min-w-0 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+                <button id="btn-parse-voice" type="button"
+                  class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shrink-0">
+                  解析
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Voice Examples -->
+          <div>
+            <div class="text-[11px] font-medium text-slate-400 mb-2">點選語音範例立即測試：</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="voice-sample-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition text-left"
+                data-sample="剛在全聯買鮮奶85元、吐司55元跟洗衣精199元">全聯買鮮奶、吐司、洗衣精</button>
+              <button type="button" class="voice-sample-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition text-left"
+                data-sample="搭計程車去台北車站花了235元">計程車 235 元</button>
+              <button type="button" class="voice-sample-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition text-left"
+                data-sample="在UNIQLO買外套1490元跟襪子290元">UNIQLO 外套與襪子</button>
+              <button type="button" class="voice-sample-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition text-left"
+                data-sample="在誠品書店買理財書480元、威秀電影票340元跟診所掛號費200元">買書、看電影、看診</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo / Receipt Input Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <i data-lucide="camera" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">發票相片辨識</h2>
+                  <p class="text-xs text-slate-500">拍攝或上傳台灣電子發票/收據，自動辨識店名與品項</p>
+                </div>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-medium">OCR 明細拆帳</span>
+            </div>
+
+            <!-- Upload / Preview Zone -->
+            <div id="dropzone"
+              class="mt-5 relative rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 hover:border-sky-400 hover:bg-sky-50/40 transition p-4 flex flex-col items-center justify-center min-h-[176px] cursor-pointer overflow-hidden">
+              <input id="receipt-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
+
+              <div id="upload-placeholder" class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-100 text-sky-600 flex items-center justify-center mx-auto">
+                  <i data-lucide="scan-line" class="w-6 h-6"></i>
+                </div>
+                <div class="text-sm font-semibold text-slate-800">點擊拍照或選擇發票相片</div>
+                <p class="text-xs text-slate-500">支援 JPG / PNG / WebP · 填入 Gemini API Key 即可即時辨識真實照片</p>
+              </div>
+
+              <div id="preview-wrapper" class="hidden w-full flex flex-col items-center gap-2">
+                <div class="relative max-h-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <img id="receipt-preview-img" alt="發票預覽" class="max-h-44 w-auto object-contain max-w-full" />
+                  <div id="scan-overlay" class="hidden absolute inset-0 bg-slate-900/20">
+                    <div class="scan-bar"></div>
+                  </div>
+                </div>
+                <div id="preview-caption" class="text-xs font-medium text-slate-600">準備辨識...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sample Taiwan Receipts for Instant Demo -->
+          <div>
+            <div class="text-[11px] font-medium text-slate-400 mb-2">或點選台灣模擬發票體驗自動辨識：</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="receipt-sample-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition text-left"
+                data-receipt="pxmart">
+                <span class="text-xs font-bold text-slate-800">全聯福利中心</span>
+                <span class="text-[11px] text-slate-500 mt-0.5">食 + 住 · 4品項</span>
+              </button>
+              <button type="button" class="receipt-sample-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition text-left"
+                data-receipt="cpc">
+                <span class="text-xs font-bold text-slate-800">中油 + 7-11</span>
+                <span class="text-[11px] text-slate-500 mt-0.5">行 + 食 · 3品項</span>
+              </button>
+              <button type="button" class="receipt-sample-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition text-left"
+                data-receipt="uniqlo">
+                <span class="text-xs font-bold text-slate-800">UNIQLO 門市</span>
+                <span class="text-[11px] text-slate-500 mt-0.5">衣 · 3品項</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parsed Draft Review & Edit Card -->
+      <div id="draft-card" class="hidden bg-white rounded-2xl border-2 border-emerald-500/40 shadow-md p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">辨識結果確認</h3>
+              <p id="draft-source-label" class="text-xs text-slate-500">請確認消費地點、品項金額與開支分類，可直接微調</p>
+            </div>
+          </div>
+          <button id="btn-discard-draft" type="button" class="text-xs text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-100 transition">
+            取消這筆
+          </button>
+        </div>
+
+        <!-- Merchant & Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="draft-merchant" class="block text-xs font-medium text-slate-600 mb-1">消費地點 / 店家名稱</label>
+            <input id="draft-merchant" type="text" placeholder="例如：全聯福利中心土城店"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="draft-date" class="block text-xs font-medium text-slate-600 mb-1">消費日期</label>
+            <input id="draft-date" type="date"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Itemized Rows -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700">各品項明細與自動分類</span>
+            <button id="btn-add-draft-item" type="button"
+              class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增品項
+            </button>
+          </div>
+          <div id="draft-items-container" class="space-y-2"></div>
+        </div>
+
+        <!-- Footer Total & Confirm -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <div>
+            <span class="text-xs text-slate-500">本筆小計</span>
+            <div id="draft-total" class="text-xl font-bold text-slate-900">NT$ 0</div>
+          </div>
+          <button id="btn-save-draft" type="button"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>確認入帳</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEDGER (TRANSACTION LIST) -->
+    <section id="view-ledger" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="filter-chips">
+            <button type="button" data-cat="all" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">全部</button>
+            <button type="button" data-cat="食" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-orange-50 hover:text-orange-700 transition">食</button>
+            <button type="button" data-cat="衣" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-pink-50 hover:text-pink-700 transition">衣</button>
+            <button type="button" data-cat="住" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition">住</button>
+            <button type="button" data-cat="行" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition">行</button>
+            <button type="button" data-cat="育" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition">育</button>
+            <button type="button" data-cat="樂" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition">樂</button>
+            <button type="button" data-cat="醫" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition">醫</button>
+            <button type="button" data-cat="其他" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">其他</button>
+          </div>
+          <div class="relative flex-1 min-w-[200px] max-w-xs">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="ledger-search" type="text" placeholder="搜尋店家或品項..."
+              class="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+      </div>
+
+      <div id="ledger-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: ANALYTICS -->
+    <section id="view-analytics" class="hidden space-y-5">
+      <div id="analytics-empty-banner" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+          <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">尚無記帳資料</h3>
+        <p class="text-xs text-slate-500 max-w-md mx-auto">請先到「快速記帳」用語音或發票新增消費，或點下方按鈕載入示範帳目來預覽類別與消費地點統計圖表。</p>
+        <button id="btn-load-demo-analytics" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 載入 6 筆示範帳目預覽
+        </button>
+      </div>
+
+      <!-- Analytics Mode Switcher -->
+      <div id="analytics-controls" class="hidden flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1" role="tablist">
+          <button type="button" data-analytics-mode="category"
+            class="analytics-mode-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition">
+            <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
+            <span>依開支類別統計</span>
+          </button>
+          <button type="button" data-analytics-mode="location"
+            class="analytics-mode-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+            <span>依消費地點統計</span>
+          </button>
+        </div>
+        <span id="analytics-summary-hint" class="text-xs text-slate-500 px-1"></span>
+      </div>
+
+      <!-- Category Analytics View -->
+      <div id="analytics-category-panel" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">八大開支類別佔比</h3>
+            <p class="text-xs text-slate-500 mb-4">食、衣、住、行、育、樂、醫、其他各品項加總</p>
+            <div class="relative h-64">
+              <canvas id="chart-category"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">每日消費趨勢</h3>
+            <p class="text-xs text-slate-500 mb-4">依日期檢視近期花費變化</p>
+            <div class="relative h-64">
+              <canvas id="chart-daily"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">各開支類別明細彙總</h3>
+          <div id="category-breakdown-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
+      <!-- Location Analytics View -->
+      <div id="analytics-location-panel" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">消費地點支出排行</h3>
+          <p class="text-xs text-slate-500 mb-4">自動歸納相同店家或地點的累計花費（前 10 大地點）</p>
+          <div class="relative h-72">
+            <canvas id="chart-location"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">各消費地點彙總明細</h3>
+            <span class="text-xs text-slate-400">點「查看明細」可篩選該地點所有帳目</span>
+          </div>
+          <div id="location-breakdown-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Settings Modal (Gemini API Key + Personal Usage Guide) -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">AI 辨識引擎設定</h3>
+        <button id="btn-close-settings" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="text-xs text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+          未填寫金鑰時，App 會使用內建中文規則引擎解析語音並提供模擬發票體驗。填入您自己的 <strong>Gemini API Key</strong> 後，即可直接拍攝真實台灣發票並由 AI 精準辨識店名、各品項金額與食衣住行分類（金鑰僅儲存在您的瀏覽器本機）。
+        </div>
+        <div>
+          <label for="input-api-key" class="block text-xs font-semibold text-slate-700 mb-1.5">Gemini API Key（選填）</label>
+          <input id="input-api-key" type="password" placeholder="AIzaSy..."
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button id="btn-clear-all-data" type="button" class="text-xs text-rose-600 hover:text-rose-700 font-medium">
+            清除所有記帳資料
+          </button>
+          <div class="flex gap-2">
+            <button id="btn-cancel-settings" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">取消</button>
+            <button id="btn-save-settings" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">儲存設定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-5 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900">確認刪除</h3>
+      <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed">確定要刪除這筆消費紀錄嗎？</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">取消</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg flex items-center gap-2 max-w-[90vw]">
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY_TX = 'smart_ledger_transactions_v1';
+      const STORAGE_KEY_API = 'smart_ledger_gemini_key_v1';
+      const CATEGORIES = ['食', '衣', '住', '行', '育', '樂', '醫', '其他'];
+
+      const CAT_META = {
+        '食': { subtitle: '餐飲・飲料・生鮮食材' },
+        '衣': { subtitle: '服飾・鞋包・美容儀容' },
+        '住': { subtitle: '房租・水電網・日用品' },
+        '行': { subtitle: '油錢・交通・停車保養' },
+        '育': { subtitle: '書籍・進修課程・文具' },
+        '樂': { subtitle: '娛樂・旅遊・串流運動' },
+        '醫': { subtitle: '醫療看診・藥品・保險' },
+        '其他': { subtitle: '禮金・稅費・零星雜支' }
+      };
+
+      const CAT_STYLES = {
+        '食': { badge: 'bg-orange-50 text-orange-700 border-orange-200', color: '#f97316' },
+        '衣': { badge: 'bg-pink-50 text-pink-700 border-pink-200', color: '#ec4899' },
+        '住': { badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', color: '#6366f1' },
+        '行': { badge: 'bg-sky-50 text-sky-700 border-sky-200', color: '#0ea5e9' },
+        '育': { badge: 'bg-amber-50 text-amber-700 border-amber-200', color: '#d97706' },
+        '樂': { badge: 'bg-purple-50 text-purple-700 border-purple-200', color: '#a855f7' },
+        '醫': { badge: 'bg-teal-50 text-teal-700 border-teal-200', color: '#14b8a6' },
+        '其他': { badge: 'bg-slate-100 text-slate-700 border-slate-300', color: '#64748b' }
+      };
+
+      const CATEGORY_KEYWORDS = {
+        '醫': [
+          '掛號', '掛號費', '診所', '醫院', '看診', '藥局', '藥品', '成藥', '維他命', '保健', '葉黃素', '魚油',
+          '牙醫', '中醫', '健檢', '體檢', '保險', '保費', '醫療', '口罩', '隱形眼鏡', '眼藥水'
+        ],
+        '育': [
+          '書', '書店', '誠品', '博客來', '金石堂', '課程', '補習', '學費', '講座', '研討會', '考試', '報名費',
+          '文具', '筆記本', '原子筆', '教材', '電子書', 'Udemy', 'Hahow', '學習', '進修', '報紙', '雜誌'
+        ],
+        '樂': [
+          '電影', '電影票', '威秀', '秀泰', '國賓', 'Netflix', 'Spotify', 'Disney', 'YouTube', 'KTV', '唱歌',
+          '旅遊', '住宿', '飯店', '民宿', '門票', '遊樂園', '展覽', '演唱會', '球賽', '健身房', '運動', '羽球',
+          '遊戲', 'Switch', 'Steam', 'PS5', '桌遊', '露營', '酒吧', '娛樂'
+        ],
+        '衣': [
+          '衣', '褲', '裙', '外套', '大衣', '毛衣', '襯衫', 'T恤', '短袖', '長袖', '帽T', '衛衣', '襪', '鞋',
+          '球鞋', '皮鞋', '拖鞋', '涼鞋', '內衣', '內褲', '包包', '背包', '皮夾', '帽子', '圍巾', '皮帶', '眼鏡',
+          'UNIQLO', 'ZARA', 'GU', 'NET', 'H&M', 'NIKE', 'ADIDAS', '服飾', '乾洗', '洗衣店', '剪髮', '理髮', '美髮', '保養品', '化妝品'
+        ],
+        '行': [
+          '加油', '汽油', '柴油', '中油', '台塑', '停車', '停車費', '過路費', 'ETC', 'eTag', '計程車', 'Uber',
+          '高鐵', '台鐵', '火車', '捷運', '悠遊卡', '一卡通', '公車', '客運', '機票', '船票', '租車', 'YouBike',
+          '換機油', '保養', '輪胎', '洗車', '維修', '機車', '汽車', '車資', '交通', '通勤', '月票', 'TPASS'
+        ],
+        '住': [
+          '房租', '租金', '管理費', '水費', '電費', '水電', '瓦斯', '網路費', '第四台', '電話費', '電信', '衛生紙', '面紙',
+          '洗衣精', '洗碗精', '沐浴乳', '洗髮精', '牙膏', '牙刷', '垃圾袋', '清潔', '傢俱', '家具', '床單', '枕頭',
+          '燈泡', '電池', '收納', 'IKEA', '特力屋', '寶雅', '屈臣氏', '康是美', '五金', '修繕', '日用品', '生活用品'
+        ],
+        '食': [
+          '飯', '麵', '便當', '早餐', '午餐', '晚餐', '宵夜', '咖啡', '拿鐵', '那堤', '奶茶', '紅茶', '綠茶',
+          '飲料', '手搖', '鮮奶', '牛奶', '豆漿', '麵包', '吐司', '可頌', '蛋糕', '餅乾', '零食', '雞蛋', '水果',
+          '蔬菜', '肉', '魚', '火鍋', '燒肉', '拉麵', '壽司', '披薩', '漢堡', '炸雞', '滷味', '水餃', '星巴克',
+          '麥當勞', '肯德基', '路易莎', '50嵐', '清心', '餐廳', '小吃', '茶葉蛋', '飯糰', '御飯糰', '布丁', '沙拉'
+        ],
+        '其他': [
+          '紅包', '白包', '禮金', '送禮', '禮物', '捐款', '香油錢', '稅', '罰單', '手續費', '代購', '雜支'
+        ]
+      };
+
+      const SAMPLE_RECEIPTS = {
+        pxmart: {
+          merchant: '全聯福利中心 土城裕民店',
+          lines: [
+            { name: '光泉成分無調整鮮乳 936ml', amount: 89, category: '食' },
+            { name: '義美全麥吐司', amount: 52, category: '食' },
+            { name: '大成鮮雞蛋 10入', amount: 78, category: '食' },
+            { name: '一匙靈抗菌EX洗衣精補充包', amount: 169, category: '住' }
+          ],
+          invoiceNo: 'AB-83920415'
+        },
+        cpc: {
+          merchant: '台灣中油 土城加油站 & 7-ELEVEN',
+          lines: [
+            { name: '95無鉛汽油 32.5L', amount: 980, category: '行' },
+            { name: '自助洗車券', amount: 100, category: '行' },
+            { name: 'CITY CAFE 大杯冰美式', amount: 45, category: '食' }
+          ],
+          invoiceNo: 'CD-51209834'
+        },
+        uniqlo: {
+          merchant: 'UNIQLO 台北統一時代店',
+          lines: [
+            { name: '男裝防風刷毛外套', amount: 1490, category: '衣' },
+            { name: 'HEATTECH 發熱衣 圓領', amount: 590, category: '衣' },
+            { name: '素面運動中筒襪 3雙組', amount: 290, category: '衣' }
+          ],
+          invoiceNo: 'EF-77412098'
+        }
+      };
+
+      // State
+      let transactions = [];
+      let apiKey = '';
+      let currentTab = 'capture';
+      let analyticsMode = 'category';
+      let activeFilterCat = 'all';
+      let searchQuery = '';
+      let draft = null;
+      let pendingConfirmAction = null;
+      let isListening = false;
+      let recognition = null;
+      let categoryChart = null;
+      let dailyChart = null;
+      let locationChart = null;
+      let toastTimer = null;
+
+      // Safe localStorage helpers
+      function loadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function saveStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Ignore sandbox storage errors
+        }
+      }
+
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatCurrency(num) {
+        const safe = Number.isFinite(Number(num)) ? Math.round(Number(num)) : 0;
+        return 'NT$ ' + safe.toLocaleString('zh-TW');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toast-text').textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Classification Engine (Local)
+      function classifyItem(itemName, merchantName) {
+        const itemStr = (itemName || '').toUpperCase();
+        const combined = `${itemName || ''} ${merchantName || ''}`.toUpperCase();
+        const order = ['醫', '育', '樂', '衣', '行', '住', '食', '其他'];
+        for (const cat of order) {
+          for (const kw of CATEGORY_KEYWORDS[cat]) {
+            if (itemStr.includes(kw.toUpperCase())) return cat;
+          }
+        }
+        for (const cat of order) {
+          for (const kw of CATEGORY_KEYWORDS[cat]) {
+            if (combined.includes(kw.toUpperCase())) return cat;
+          }
+        }
+        return '其他';
+      }
+
+      // Local Chinese Natural Language Parser for Voice Input
+      function parseVoiceTextLocally(rawText) {
+        const text = (rawText || '').trim();
+        let merchant = '日常消費';
+
+        // Detect known merchant or pattern "在XXX買/吃/花/喝/繳"
+        const merchantMatch = text.match(/(?:在|去|到)([^\s，,、買吃花喝繳搭坐]{2,12})(?:買|吃|花|喝|繳|消費|逛)?/);
+        if (merchantMatch && merchantMatch[1]) {
+          merchant = merchantMatch[1].replace(/剛才|剛剛|今天|昨天/g, '').trim() || merchant;
+        } else {
+          const knownPlaces = ['全聯', '7-11', '7-ELEVEN', '全家', '萊爾富', '星巴克', '路易莎', '麥當勞', '肯德基', 'UNIQLO', 'ZARA', 'GU', 'IKEA', '寶雅', '屈臣氏', '康是美', '中油', '高鐵', '台鐵', '捷運', '計程車', 'Uber'];
+          for (const p of knownPlaces) {
+            if (text.toUpperCase().includes(p.toUpperCase())) {
+              merchant = p;
+              break;
+            }
+          }
+        }
+
+        // Split into candidate item segments
+        let cleanBody = text
+          .replace(/^(?:我)?(?:剛才|剛剛|今天|昨天)?(?:在|去|到)[^\s，,、買吃花喝繳]{2,12}(?:買了|買|吃了|吃|喝了|喝|花了|花|消費)?/, '')
+          .replace(/^(?:剛才|剛剛|今天|昨天)?(?:買了|買|吃了|吃|喝了|喝|繳了|繳|搭了|搭)/, '')
+          .trim();
+        if (!cleanBody) cleanBody = text;
+
+        const segments = cleanBody.split(/(?:跟|和|還有|以及|、|，|,|；|;)/).map(s => s.trim()).filter(Boolean);
+        const items = [];
+
+        for (const seg of segments) {
+          const numMatch = seg.match(/(\d+(?:\.\d+)?)\s*(?:元|塊|塊錢|NT\$?|TWD)?/);
+          if (numMatch) {
+            const amount = Math.round(parseFloat(numMatch[1]));
+            let name = seg.replace(numMatch[0], '')
+              .replace(/(?:花了|花|共|一共|大概|約|一杯|一件|一瓶|一盒|一包|一碗|一份|的)/g, '')
+              .trim();
+            if (!name) {
+              name = merchant !== '日常消費' ? `${merchant}消費` : '消費品項';
+            }
+            items.push({
+              name,
+              amount: Number.isFinite(amount) && amount > 0 ? amount : 0,
+              category: classifyItem(name, merchant)
+            });
+          }
+        }
+
+        if (items.length === 0) {
+          const anyNum = text.match(/(\d+)/);
+          const amt = anyNum ? parseInt(anyNum[1], 10) : 0;
+          items.push({
+            name: text.replace(/\d+\s*(?:元|塊)?/g, '').trim() || '未命名品項',
+            amount: amt,
+            category: classifyItem(text, merchant)
+          });
+        }
+
+        return {
+          merchant,
+          date: getTodayISO(),
+          items,
+          source: '語音解析（內建中文引擎）'
+        };
+      }
+
+      // Gemini API Caller (Optional when user enters their own API Key)
+      async function callGeminiAPI({ textPrompt, imageBase64, imageMime }) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const instruction = `你是台灣記帳助手。請從使用者的語音文字或台灣發票/收據相片中，擷取：
+1. merchant (消費地點/店家名稱)
+2. date (消費日期，格式 YYYY-MM-DD，若未提及則填 ${getTodayISO()})
+3. items (品項陣列，每項包含 name: 品項名稱, amount: 整數新台幣金額, category: 嚴格限定為 "食"、"衣"、"住"、"行"、"育"、"樂"、"醫"、"其他" 其中之一)
+請只回傳純 JSON 物件，不要加任何 markdown 標記或額外說明。`;
+
+        const parts = [{ text: instruction }];
+        if (textPrompt) {
+          parts.push({ text: `使用者口述內容：${textPrompt}` });
+        }
+        if (imageBase64 && imageMime) {
+          parts.push({
+            inline_data: {
+              mime_type: imageMime,
+              data: imageBase64
+            }
+          });
+        }
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+
+        if (!res.ok) {
+          throw new Error(`API 回應錯誤 (${res.status})`);
+        }
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(rawText);
+
+        const validItems = Array.isArray(parsed.items) && parsed.items.length > 0
+          ? parsed.items.map(it => ({
+              name: String(it.name || '未命名品項'),
+              amount: Math.max(0, Math.round(Number(it.amount) || 0)),
+              category: CATEGORIES.includes(it.category) ? it.category : classifyItem(it.name, parsed.merchant)
+            }))
+          : [{ name: '消費品項', amount: 0, category: '食' }];
+
+        return {
+          merchant: String(parsed.merchant || '未辨識店家'),
+          date: /^\d{4}-\d{2}-\d{2}$/.test(parsed.date) ? parsed.date : getTodayISO(),
+          items: validItems,
+          source: imageBase64 ? 'Gemini AI 發票相片辨識' : 'Gemini AI 語音智慧解析'
+        };
+      }
+
+      // Generate visual Taiwan receipt image onto DataURL for realistic sample preview
+      function renderSampleReceiptImage(sample) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 340;
+        canvas.height = 290;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#fffef9';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, canvas.width - 2, canvas.height - 2);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 17px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('電子發票證明聯 / 消費明細', 170, 32);
+
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(sample.merchant, 170, 56);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '12px monospace';
+        ctx.fillText(`${sample.invoiceNo}   ${getTodayISO()}`, 170, 76);
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(20, 90);
+        ctx.lineTo(320, 90);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        let y = 116;
+        let total = 0;
+        ctx.font = '13px sans-serif';
+        sample.lines.forEach(item => {
+          total += item.amount;
+          ctx.fillStyle = '#1e293b';
+          ctx.textAlign = 'left';
+          ctx.fillText(item.name.slice(0, 16), 24, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(`$${item.amount}`, 316, y);
+          y += 28;
+        });
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(20, y + 4);
+        ctx.lineTo(320, y + 4);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('總計 (TWD)', 24, y + 30);
+        ctx.textAlign = 'right';
+        ctx.fillText(`NT$ ${total.toLocaleString()}`, 316, y + 30);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      // Draft UI Rendering
+      function openDraft(newDraft) {
+        draft = {
+          merchant: newDraft.merchant || '',
+          date: newDraft.date || getTodayISO(),
+          source: newDraft.source || '手動輸入',
+          items: (newDraft.items || []).map(it => ({
+            name: it.name || '',
+            amount: Number(it.amount) || 0,
+            category: CATEGORIES.includes(it.category) ? it.category : '食'
+          }))
+        };
+        if (draft.items.length === 0) {
+          draft.items.push({ name: '', amount: 0, category: '食' });
+        }
+
+        document.getElementById('draft-source-label').textContent = `來源：${draft.source} · 可直接微調後入帳`;
+        document.getElementById('draft-merchant').value = draft.merchant;
+        document.getElementById('draft-date').value = draft.date;
+
+        renderDraftItems();
+        const card = document.getElementById('draft-card');
+        card.classList.remove('hidden');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function renderDraftItems() {
+        const container = document.getElementById('draft-items-container');
+        if (!draft) return;
+
+        container.innerHTML = draft.items.map((item, idx) => `
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80" data-idx="${idx}">
+            <input type="text" value="${escapeHtml(item.name)}" placeholder="品項名稱"
+              class="draft-item-name flex-1 min-w-[140px] px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-xs text-slate-400">NT$</span>
+              <input type="number" min="0" step="1" value="${item.amount}"
+                class="draft-item-amount w-24 px-2.5 py-1.5 text-sm font-semibold text-right rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              ${CATEGORIES.map(c => {
+                const active = item.category === c;
+                const cls = active
+                  ? `${CAT_STYLES[c].badge} border font-bold ring-1 ring-inset ring-current`
+                  : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-100';
+                return `<button type="button" data-cat="${c}" class="draft-cat-btn px-2 py-1 rounded-lg text-xs transition ${cls}">${c}</button>`;
+              }).join('')}
+            </div>
+            <button type="button" class="draft-remove-btn p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition shrink-0" title="移除品項">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+
+        updateDraftTotal();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function updateDraftTotal() {
+        if (!draft) return;
+        const total = draft.items.reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
+        document.getElementById('draft-total').textContent = formatCurrency(total);
+      }
+
+      // Main KPIs & Views Render
+      function renderAll() {
+        const totals = {};
+        CATEGORIES.forEach(c => { totals[c] = 0; });
+        let grandTotal = 0;
+        let itemCount = 0;
+
+        transactions.forEach(tx => {
+          (tx.items || []).forEach(it => {
+            const amt = Number(it.amount) || 0;
+            const cat = CATEGORIES.includes(it.category) ? it.category : '其他';
+            totals[cat] += amt;
+            grandTotal += amt;
+            itemCount += 1;
+          });
+        });
+
+        document.getElementById('kpi-total').textContent = formatCurrency(grandTotal);
+        document.getElementById('kpi-tx-count').textContent = `${transactions.length} 筆消費 · ${itemCount} 個品項`;
+        document.getElementById('badge-count').textContent = String(transactions.length);
+
+        const pct = (val) => grandTotal > 0 ? Math.round((val / grandTotal) * 100) + '%' : '0%';
+        const kpiGrid = document.getElementById('kpi-categories-grid');
+        kpiGrid.innerHTML = CATEGORIES.map(c => `
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-md border ${CAT_STYLES[c].badge}">${c}</span>
+              <span class="text-[11px] text-slate-400">${pct(totals[c])}</span>
+            </div>
+            <div class="text-base font-bold text-slate-900 mt-1.5">${formatCurrency(totals[c])}</div>
+          </div>
+        `).join('');
+
+        renderLedger();
+        if (currentTab === 'analytics') {
+          renderAnalytics(totals, grandTotal);
+        }
+        updateAIStatusUI();
+      }
+
+      function renderLedger() {
+        const listEl = document.getElementById('ledger-list');
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = transactions.filter(tx => {
+          const matchesCat = activeFilterCat === 'all' || tx.items.some(it => it.category === activeFilterCat);
+          const matchesQuery = !q ||
+            tx.merchant.toLowerCase().includes(q) ||
+            tx.items.some(it => it.name.toLowerCase().includes(q));
+          return matchesCat && matchesQuery;
+        });
+
+        if (transactions.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+                <i data-lucide="receipt" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-base font-bold text-slate-900">目前還沒有消費明細</h3>
+              <p class="text-xs text-slate-500 max-w-md mx-auto">回到「快速記帳」試試語音輸入或發票辨識，或先載入示範帳目看看實際效果。</p>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button id="btn-go-capture" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">前往快速記帳</button>
+                <button id="btn-load-demo-ledger" type="button" class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">載入 6 筆示範帳目</button>
+              </div>
+            </div>
+          `;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+              找不到符合條件的消費紀錄。
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(tx => {
+          const visibleItems = activeFilterCat === 'all'
+            ? tx.items
+            : tx.items.filter(it => it.category === activeFilterCat);
+          const txSum = visibleItems.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+          const uniqueCats = [...new Set(visibleItems.map(it => it.category))];
+
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3" data-tx-id="${tx.id}">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(tx.merchant)}</h4>
+                    ${uniqueCats.map(c => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${CAT_STYLES[c].badge}">${c}</span>`).join('')}
+                  </div>
+                  <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(tx.date)} · ${escapeHtml(tx.source || '快速記帳')}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-base font-bold text-slate-900">${formatCurrency(txSum)}</span>
+                  <button type="button" class="tx-delete-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="刪除此筆">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2.5 divide-y divide-slate-200/60">
+                ${visibleItems.map(it => `
+                  <div class="py-1.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${CAT_STYLES[it.category].badge}">${it.category}</span>
+                      <span class="text-slate-700 truncate">${escapeHtml(it.name)}</span>
+                    </div>
+                    <span class="font-semibold text-slate-800 shrink-0">${formatCurrency(it.amount)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderAnalytics(totals, grandTotal) {
+        const emptyBanner = document.getElementById('analytics-empty-banner');
+        const controlsEl = document.getElementById('analytics-controls');
+        const catPanel = document.getElementById('analytics-category-panel');
+        const locPanel = document.getElementById('analytics-location-panel');
+
+        if (transactions.length === 0) {
+          emptyBanner.classList.remove('hidden');
+          controlsEl.classList.add('hidden');
+          catPanel.classList.add('hidden');
+          locPanel.classList.add('hidden');
+          return;
+        }
+
+        emptyBanner.classList.add('hidden');
+        controlsEl.classList.remove('hidden');
+
+        // Build location aggregation
+        const locMap = {};
+        transactions.forEach(tx => {
+          const locName = (tx.merchant || '未命名地點').trim();
+          if (!locMap[locName]) {
+            locMap[locName] = { name: locName, total: 0, visits: 0, itemCount: 0, cats: new Set() };
+          }
+          locMap[locName].visits += 1;
+          (tx.items || []).forEach(it => {
+            const amt = Number(it.amount) || 0;
+            const cat = CATEGORIES.includes(it.category) ? it.category : '其他';
+            locMap[locName].total += amt;
+            locMap[locName].itemCount += 1;
+            locMap[locName].cats.add(cat);
+          });
+        });
+        const sortedLocations = Object.values(locMap).sort((a, b) => b.total - a.total);
+
+        document.getElementById('analytics-summary-hint').textContent =
+          `共 ${sortedLocations.length} 個消費地點 · ${transactions.length} 筆消費`;
+
+        // Toggle active panels & switcher styles
+        document.querySelectorAll('.analytics-mode-btn').forEach(btn => {
+          const active = btn.dataset.analyticsMode === analyticsMode;
+          btn.className = active
+            ? 'analytics-mode-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition'
+            : 'analytics-mode-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+        });
+
+        if (analyticsMode === 'category') {
+          catPanel.classList.remove('hidden');
+          locPanel.classList.add('hidden');
+
+          // 1. Category Doughnut Chart
+          const catCtx = document.getElementById('chart-category').getContext('2d');
+          if (categoryChart) categoryChart.destroy();
+          categoryChart = new Chart(catCtx, {
+            type: 'doughnut',
+            data: {
+              labels: CATEGORIES,
+              datasets: [{
+                data: CATEGORIES.map(c => totals[c]),
+                backgroundColor: CATEGORIES.map(c => CAT_STYLES[c].color),
+                borderWidth: 2,
+                borderColor: '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 12 } }
+              }
+            }
+          });
+
+          // 2. Daily Bar Chart
+          const dailyMap = {};
+          transactions.forEach(tx => {
+            const sum = tx.items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+            dailyMap[tx.date] = (dailyMap[tx.date] || 0) + sum;
+          });
+          const sortedDates = Object.keys(dailyMap).sort();
+          const dailyCtx = document.getElementById('chart-daily').getContext('2d');
+          if (dailyChart) dailyChart.destroy();
+          dailyChart = new Chart(dailyCtx, {
+            type: 'bar',
+            data: {
+              labels: sortedDates.map(d => d.slice(5)),
+              datasets: [{
+                label: '當日支出 (NT$)',
+                data: sortedDates.map(d => dailyMap[d]),
+                backgroundColor: '#10b981',
+                borderRadius: 8,
+                maxBarThickness: 42
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
+              }
+            }
+          });
+
+          // 3. Category Breakdown List
+          const breakdownEl = document.getElementById('category-breakdown-list');
+          breakdownEl.innerHTML = CATEGORIES.map(c => {
+            const val = totals[c];
+            const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : '0.0';
+            return `
+              <div class="py-3 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl border flex items-center justify-center text-xs font-bold shrink-0 ${CAT_STYLES[c].badge}">${c}</span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-slate-900">${c} <span class="text-xs font-normal text-slate-400">· ${CAT_META[c].subtitle}</span></div>
+                    <div class="text-xs text-slate-400">佔總支出 ${pct}%</div>
+                  </div>
+                </div>
+                <div class="text-sm font-bold text-slate-900 shrink-0">${formatCurrency(val)}</div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          catPanel.classList.add('hidden');
+          locPanel.classList.remove('hidden');
+
+          // Location Horizontal Bar Chart (Top 10)
+          const topLocs = sortedLocations.slice(0, 10);
+          const locCtx = document.getElementById('chart-location').getContext('2d');
+          if (locationChart) locationChart.destroy();
+          locationChart = new Chart(locCtx, {
+            type: 'bar',
+            data: {
+              labels: topLocs.map(l => l.name.length > 14 ? l.name.slice(0, 14) + '…' : l.name),
+              datasets: [{
+                label: '累計消費 (NT$)',
+                data: topLocs.map(l => l.total),
+                backgroundColor: '#0ea5e9',
+                borderRadius: 8,
+                maxBarThickness: 28
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                y: { grid: { display: false } }
+              }
+            }
+          });
+
+          // Location Breakdown List
+          const locListEl = document.getElementById('location-breakdown-list');
+          locListEl.innerHTML = sortedLocations.map((loc, idx) => {
+            const pct = grandTotal > 0 ? ((loc.total / grandTotal) * 100).toFixed(1) : '0.0';
+            const catBadges = [...loc.cats].map(c =>
+              `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${CAT_STYLES[c].badge}">${c}</span>`
+            ).join('');
+            return `
+              <div class="py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                  <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">#${idx + 1}</span>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(loc.name)}</span>
+                      ${catBadges}
+                    </div>
+                    <div class="text-xs text-slate-400 mt-0.5">${loc.visits} 次消費 · ${loc.itemCount} 個品項 · 佔總支出 ${pct}%</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0 ml-auto">
+                  <span class="text-sm font-bold text-slate-900">${formatCurrency(loc.total)}</span>
+                  <button type="button" data-loc-filter="${escapeHtml(loc.name)}"
+                    class="loc-drilldown-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition">
+                    查看明細
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function updateAIStatusUI() {
+        const dot = document.getElementById('ai-status-dot');
+        const text = document.getElementById('ai-status-text');
+        if (apiKey) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          text.textContent = 'Gemini AI 已啟用';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          text.textContent = '內建引擎';
+        }
+      }
+
+      function switchTab(tabName) {
+        currentTab = tabName;
+        ['capture', 'ledger', 'analytics'].forEach(t => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 transition'
+            : 'tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+        });
+        if (tabName === 'analytics') {
+          renderAll();
+        }
+      }
+
+      function loadDemoTransactions() {
+        const today = getTodayISO();
+        const d1 = new Date(); d1.setDate(d1.getDate() - 1);
+        const d2 = new Date(); d2.setDate(d2.getDate() - 2);
+        const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+        const demos = [
+          {
+            id: 'tx_' + Date.now() + '_1',
+            merchant: '全聯福利中心 土城裕民店',
+            date: today,
+            source: '發票相片辨識（示範）',
+            items: [
+              { name: '光泉鮮乳 936ml', amount: 89, category: '食' },
+              { name: '義美全麥吐司', amount: 52, category: '食' },
+              { name: '一匙靈洗衣精補充包', amount: 169, category: '住' }
+            ]
+          },
+          {
+            id: 'tx_' + Date.now() + '_2',
+            merchant: '台灣中油加油站',
+            date: fmt(d1),
+            source: '語音記帳（示範）',
+            items: [
+              { name: '95無鉛汽油', amount: 980, category: '行' }
+            ]
+          },
+          {
+            id: 'tx_' + Date.now() + '_3',
+            merchant: 'UNIQLO 台北統一時代店',
+            date: fmt(d1),
+            source: '發票相片辨識（示範）',
+            items: [
+              { name: '男裝防風刷毛外套', amount: 1490, category: '衣' },
+              { name: '運動中筒襪 3雙組', amount: 290, category: '衣' }
+            ]
+          },
+          {
+            id: 'tx_' + Date.now() + '_4',
+            merchant: '全聯福利中心 土城裕民店',
+            date: fmt(d2),
+            source: '語音記帳（示範）',
+            items: [
+              { name: '舒潔抽取式衛生紙', amount: 219, category: '住' },
+              { name: '桂格燕麥飲', amount: 65, category: '食' }
+            ]
+          },
+          {
+            id: 'tx_' + Date.now() + '_5',
+            merchant: '誠品書店 & 威秀影城',
+            date: fmt(d2),
+            source: '語音記帳（示範）',
+            items: [
+              { name: '投資理財實戰指南', amount: 480, category: '育' },
+              { name: '週末電影票 2張', amount: 680, category: '樂' }
+            ]
+          },
+          {
+            id: 'tx_' + Date.now() + '_6',
+            merchant: '土城長庚診所',
+            date: fmt(d2),
+            source: '發票相片辨識（示範）',
+            items: [
+              { name: '門診掛號費與藥費', amount: 250, category: '醫' }
+            ]
+          }
+        ];
+
+        transactions = [...demos, ...transactions];
+        saveStorage(STORAGE_KEY_TX, transactions);
+        renderAll();
+        showToast('已載入 6 筆示範帳目（含各類別與重複消費地點）');
+      }
+
+      // Voice Speech Recognition Setup
+      function initSpeechRecognition() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const badge = document.getElementById('speech-support-badge');
+        if (!SpeechRecognition) {
+          badge.textContent = '請使用文字輸入';
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium';
+          return;
+        }
+        recognition = new SpeechRecognition();
+        recognition.lang = 'zh-TW';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          isListening = true;
+          const btn = document.getElementById('btn-voice-toggle');
+          btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+          btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'listening-ring');
+          document.getElementById('voice-status').textContent = '正在聆聽中... 請說出消費地點與品項金額';
+        };
+
+        recognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          document.getElementById('voice-input-text').value = transcript;
+        };
+
+        recognition.onerror = (event) => {
+          stopListeningUI();
+          if (event.error === 'not-allowed') {
+            showToast('未取得麥克風權限，請改用文字輸入或點選下方範例');
+          } else {
+            showToast('語音辨識暫停，可直接編輯文字後點選解析');
+          }
+        };
+
+        recognition.onend = () => {
+          stopListeningUI();
+          const val = document.getElementById('voice-input-text').value.trim();
+          if (val) {
+            handleParseVoiceText(val);
+          }
+        };
+      }
+
+      function stopListeningUI() {
+        isListening = false;
+        const btn = document.getElementById('btn-voice-toggle');
+        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'listening-ring');
+        btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        document.getElementById('voice-status').textContent = '點擊麥克風開始說話，或直接在下方輸入';
+      }
+
+      async function handleParseVoiceText(text) {
+        const cleaned = (text || '').trim();
+        if (!cleaned) {
+          showToast('請先說出或輸入消費內容');
+          return;
+        }
+        if (apiKey) {
+          showToast('Gemini AI 解析語音內容中...');
+          try {
+            const parsed = await callGeminiAPI({ textPrompt: cleaned });
+            openDraft(parsed);
+            showToast('AI 已完成拆帳與食衣住行分類');
+            return;
+          } catch (err) {
+            showToast('AI 連線失敗，已改用內建規則解析');
+          }
+        }
+        const parsed = parseVoiceTextLocally(cleaned);
+        openDraft(parsed);
+        showToast('已自動辨識地點、金額與分類');
+      }
+
+      async function handleReceiptFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const dataUrl = e.target.result;
+          showReceiptPreview(dataUrl, '正在掃描發票內容...', true);
+
+          if (apiKey) {
+            try {
+              const base64 = dataUrl.split(',')[1];
+              const parsed = await callGeminiAPI({
+                imageBase64: base64,
+                imageMime: file.type || 'image/jpeg'
+              });
+              showReceiptPreview(dataUrl, 'Gemini AI 發票辨識完成', false);
+              openDraft(parsed);
+              showToast('發票辨識完成！請確認明細');
+              return;
+            } catch (err) {
+              showReceiptPreview(dataUrl, 'AI 辨識失敗，請檢查 API Key 或手動填入明細', false);
+              showToast('無法連線至 Gemini API，請檢查金鑰設定');
+            }
+          } else {
+            setTimeout(() => {
+              showReceiptPreview(dataUrl, '已載入照片（填入 Gemini API Key 即可自動 OCR 辨識真實照片）', false);
+              openDraft({
+                merchant: '',
+                date: getTodayISO(),
+                source: '發票相片（待填入 API Key 啟用自動 OCR）',
+                items: [{ name: '', amount: 0, category: '食' }]
+              });
+              showToast('若要自動辨識真實照片，請點右上角「內建引擎」填入 Gemini API Key');
+            }, 900);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function showReceiptPreview(src, caption, scanning) {
+        document.getElementById('upload-placeholder').classList.add('hidden');
+        document.getElementById('preview-wrapper').classList.remove('hidden');
+        document.getElementById('receipt-preview-img').src = src;
+        document.getElementById('preview-caption').textContent = caption;
+        document.getElementById('scan-overlay').classList.toggle('hidden', !scanning);
+      }
+
+      function exportCSV() {
+        if (transactions.length === 0) {
+          showToast('目前沒有可匯出的記帳資料');
+          return;
+        }
+        const rows = [['日期', '消費地點', '品項名稱', '類別', '金額(TWD)', '來源']];
+        transactions.forEach(tx => {
+          tx.items.forEach(it => {
+            rows.push([tx.date, tx.merchant, it.name, it.category, it.amount, tx.source || '']);
+          });
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `快記AI帳本_${getTodayISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已匯出 CSV 帳本檔案');
+      }
+
+      function openConfirmModal(title, message, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        pendingConfirmAction = onOk;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        pendingConfirmAction = null;
+      }
+
+      // Bind All Events
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Voice toggle
+        document.getElementById('btn-voice-toggle').addEventListener('click', () => {
+          if (!recognition) {
+            showToast('此瀏覽器不支援語音輸入，請直接輸入文字或點選範例');
+            document.getElementById('voice-input-text').focus();
+            return;
+          }
+          if (isListening) {
+            recognition.stop();
+          } else {
+            try {
+              recognition.start();
+            } catch (e) {
+              showToast('語音引擎啟動中，請再試一次');
+            }
+          }
+        });
+
+        document.getElementById('btn-parse-voice').addEventListener('click', () => {
+          handleParseVoiceText(document.getElementById('voice-input-text').value);
+        });
+
+        document.getElementById('voice-input-text').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            handleParseVoiceText(e.target.value);
+          }
+        });
+
+        document.querySelectorAll('.voice-sample-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sample = btn.dataset.sample;
+            document.getElementById('voice-input-text').value = sample;
+            handleParseVoiceText(sample);
+          });
+        });
+
+        // Receipt Upload & Dropzone
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('receipt-file-input');
+        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleReceiptFile(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+
+        // Sample Receipts
+        document.querySelectorAll('.receipt-sample-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.receipt;
+            const sample = SAMPLE_RECEIPTS[key];
+            if (!sample) return;
+            const imgUrl = renderSampleReceiptImage(sample);
+            showReceiptPreview(imgUrl, '正在辨識發票地點與各品項金額...', true);
+            setTimeout(() => {
+              showReceiptPreview(imgUrl, `辨識完成：${sample.merchant}（共 ${sample.lines.length} 項）`, false);
+              openDraft({
+                merchant: sample.merchant,
+                date: getTodayISO(),
+                source: '發票相片辨識（模擬發票）',
+                items: sample.lines
+              });
+              showToast(`已辨識 ${sample.merchant} 共 ${sample.lines.length} 個品項`);
+            }, 750);
+          });
+        });
+
+        // Draft Interactions (Event Delegation)
+        document.getElementById('draft-merchant').addEventListener('input', (e) => {
+          if (draft) draft.merchant = e.target.value;
+        });
+        document.getElementById('draft-date').addEventListener('input', (e) => {
+          if (draft) draft.date = e.target.value;
+        });
+
+        document.getElementById('draft-items-container').addEventListener('input', (e) => {
+          const row = e.target.closest('[data-idx]');
+          if (!row || !draft) return;
+          const idx = Number(row.dataset.idx);
+          if (e.target.classList.contains('draft-item-name')) {
+            draft.items[idx].name = e.target.value;
+          } else if (e.target.classList.contains('draft-item-amount')) {
+            draft.items[idx].amount = Math.max(0, Number(e.target.value) || 0);
+            updateDraftTotal();
+          }
+        });
+
+        document.getElementById('draft-items-container').addEventListener('click', (e) => {
+          const row = e.target.closest('[data-idx]');
+          if (!row || !draft) return;
+          const idx = Number(row.dataset.idx);
+
+          const catBtn = e.target.closest('.draft-cat-btn');
+          if (catBtn) {
+            draft.items[idx].category = catBtn.dataset.cat;
+            renderDraftItems();
+            return;
+          }
+
+          if (e.target.closest('.draft-remove-btn')) {
+            if (draft.items.length > 1) {
+              draft.items.splice(idx, 1);
+              renderDraftItems();
+            } else {
+              showToast('至少需保留一個品項');
+            }
+          }
+        });
+
+        document.getElementById('btn-add-draft-item').addEventListener('click', () => {
+          if (!draft) return;
+          draft.items.push({ name: '', amount: 0, category: '食' });
+          renderDraftItems();
+        });
+
+        document.getElementById('btn-discard-draft').addEventListener('click', () => {
+          draft = null;
+          document.getElementById('draft-card').classList.add('hidden');
+        });
+
+        document.getElementById('btn-save-draft').addEventListener('click', () => {
+          if (!draft) return;
+          const validItems = draft.items
+            .map(it => ({
+              name: (it.name || '').trim() || '未命名品項',
+              amount: Math.max(0, Math.round(Number(it.amount) || 0)),
+              category: CATEGORIES.includes(it.category) ? it.category : '食'
+            }))
+            .filter(it => it.amount > 0);
+
+          if (validItems.length === 0) {
+            showToast('請至少輸入一筆大於 0 的品項金額');
+            return;
+          }
+
+          const newTx = {
+            id: 'tx_' + Date.now(),
+            merchant: (draft.merchant || '').trim() || '日常消費',
+            date: draft.date || getTodayISO(),
+            source: draft.source || '快速記帳',
+            items: validItems
+          };
+
+          transactions.unshift(newTx);
+          saveStorage(STORAGE_KEY_TX, transactions);
+          draft = null;
+          document.getElementById('draft-card').classList.add('hidden');
+          document.getElementById('voice-input-text').value = '';
+          renderAll();
+          showToast(`已成功入帳：${newTx.merchant}`);
+        });
+
+        // Ledger Filter & Search & Delete
+        document.getElementById('filter-chips').addEventListener('click', (e) => {
+          const btn = e.target.closest('.cat-filter-btn');
+          if (!btn) return;
+          activeFilterCat = btn.dataset.cat;
+          document.querySelectorAll('.cat-filter-btn').forEach(b => {
+            const active = b.dataset.cat === activeFilterCat;
+            b.className = active
+              ? 'cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition'
+              : 'cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          });
+          renderLedger();
+        });
+
+        document.getElementById('ledger-search').addEventListener('input', (e) => {
+          searchQuery = e.target.value;
+          renderLedger();
+        });
+
+        document.getElementById('ledger-list').addEventListener('click', (e) => {
+          if (e.target.closest('#btn-go-capture')) {
+            switchTab('capture');
+            return;
+          }
+          if (e.target.closest('#btn-load-demo-ledger')) {
+            loadDemoTransactions();
+            return;
+          }
+          const delBtn = e.target.closest('.tx-delete-btn');
+          if (delBtn) {
+            const article = delBtn.closest('[data-tx-id]');
+            const txId = article?.dataset.txId;
+            const target = transactions.find(t => t.id === txId);
+            if (!target) return;
+            openConfirmModal('確認刪除消費紀錄', `確定要刪除「${target.merchant}」這筆紀錄嗎？`, () => {
+              transactions = transactions.filter(t => t.id !== txId);
+              saveStorage(STORAGE_KEY_TX, transactions);
+              renderAll();
+              showToast('已刪除該筆消費紀錄');
+            });
+          }
+        });
+
+        document.getElementById('btn-load-demo-analytics').addEventListener('click', loadDemoTransactions);
+
+        document.querySelectorAll('.analytics-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            analyticsMode = btn.dataset.analyticsMode;
+            renderAll();
+          });
+        });
+
+        document.getElementById('location-breakdown-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('.loc-drilldown-btn');
+          if (!btn) return;
+          const locName = btn.dataset.locFilter || '';
+          activeFilterCat = 'all';
+          searchQuery = locName;
+          document.getElementById('ledger-search').value = locName;
+          document.querySelectorAll('.cat-filter-btn').forEach(b => {
+            const active = b.dataset.cat === 'all';
+            b.className = active
+              ? 'cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition'
+              : 'cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          });
+          switchTab('ledger');
+          renderLedger();
+          showToast(`已篩選消費地點：${locName}`);
+        });
+
+        // Settings Modal
+        const settingsModal = document.getElementById('settings-modal');
+        document.getElementById('btn-open-settings').addEventListener('click', () => {
+          document.getElementById('input-api-key').value = apiKey;
+          settingsModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+        document.getElementById('btn-cancel-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+          apiKey = document.getElementById('input-api-key').value.trim();
+          saveStorage(STORAGE_KEY_API, apiKey);
+          settingsModal.classList.add('hidden');
+          updateAIStatusUI();
+          showToast(apiKey ? '已啟用 Gemini AI 實時辨識' : '已切換回內建規則引擎');
+        });
+
+        document.getElementById('btn-clear-all-data').addEventListener('click', () => {
+          settingsModal.classList.add('hidden');
+          openConfirmModal('清除所有記帳資料', '這將刪除本機儲存的所有消費明細，且無法復原。確定繼續嗎？', () => {
+            transactions = [];
+            saveStorage(STORAGE_KEY_TX, transactions);
+            renderAll();
+            showToast('已清除所有記帳資料');
+          });
+        });
+
+        // Confirm Modal
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          const fn = pendingConfirmAction;
+          closeConfirmModal();
+          if (typeof fn === 'function') fn();
+        });
+
+        // Export CSV
+        document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      }
+
+      // Initialize
+      transactions = loadStorage(STORAGE_KEY_TX, []);
+      apiKey = loadStorage(STORAGE_KEY_API, '');
+      initSpeechRecognition();
+      bindEvents();
+      renderAll();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
