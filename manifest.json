@@ -1,0 +1,25 @@
+{
+  "name": "快記 AI — 語音與發票智慧記帳",
+  "short_name": "快記AI",
+  "description": "支援中文語音輸入與台灣發票相片辨識的個人智慧記帳應用",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
