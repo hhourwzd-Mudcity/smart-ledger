@@ -426,10 +426,17 @@
         <div class="text-xs text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
           未填寫金鑰時，App 會使用內建中文規則引擎解析語音並提供模擬發票體驗。填入您自己的 <strong>Gemini API Key</strong> 後，即可直接拍攝真實台灣發票並由 AI 精準辨識店名、各品項金額與食衣住行分類（金鑰僅儲存在您的瀏覽器本機）。
         </div>
-        <div>
-          <label for="input-api-key" class="block text-xs font-semibold text-slate-700 mb-1.5">Gemini API Key（選填）</label>
-          <input id="input-api-key" type="password" placeholder="AIzaSy..."
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div class="space-y-2">
+          <label for="input-api-key" class="block text-xs font-semibold text-slate-700">Gemini API Key（支援新版 AQ. 與舊版 AIza 金鑰）</label>
+          <div class="flex gap-2">
+            <input id="input-api-key" type="password" placeholder="AQ.Ab8R... 或 AIzaSy..."
+              class="flex-1 min-w-0 px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button id="btn-test-api" type="button"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition shrink-0">
+              測試連線
+            </button>
+          </div>
+          <div id="api-test-result" class="hidden text-xs rounded-xl p-2.5 border leading-relaxed break-all"></div>
         </div>
         <div class="flex items-center justify-between pt-2">
           <button id="btn-clear-all-data" type="button" class="text-xs text-rose-600 hover:text-rose-700 font-medium">
@@ -707,9 +714,69 @@
         };
       }
 
+      const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-flash-latest'];
+      let activeGeminiModel = GEMINI_MODELS[0];
+
+      async function requestGeminiEndpoint(key, model, payload) {
+        const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+        const attempts = [
+          () => fetch(baseUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': key
+            },
+            body: JSON.stringify(payload)
+          }),
+          () => fetch(`${baseUrl}?key=${encodeURIComponent(key)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+        ];
+
+        let lastErr = null;
+        for (const run of attempts) {
+          try {
+            const res = await run();
+            const text = await res.text();
+            let json = null;
+            try { json = JSON.parse(text); } catch (e) {}
+            if (res.ok && json) {
+              return { ok: true, data: json, status: res.status };
+            }
+            const apiMsg = json?.error?.message || text.slice(0, 160) || `HTTP ${res.status}`;
+            lastErr = { status: res.status, message: apiMsg };
+            // If 404 model not found, no need to retry auth method on same model
+            if (res.status === 404) break;
+          } catch (netErr) {
+            lastErr = { status: 0, message: netErr?.message || '網路請求遭瀏覽器阻擋或斷線' };
+          }
+        }
+        return { ok: false, error: lastErr || { status: 0, message: '未知錯誤' } };
+      }
+
+      async function callGeminiWithFallback(key, payload) {
+        const cleanKey = (key || '').trim();
+        let lastError = null;
+        for (const model of GEMINI_MODELS) {
+          const result = await requestGeminiEndpoint(cleanKey, model, payload);
+          if (result.ok) {
+            activeGeminiModel = model;
+            return { data: result.data, model };
+          }
+          lastError = result.error;
+          // Stop trying other models if auth failed (401/403) or network blocked (0)
+          if (lastError.status === 401 || lastError.status === 403 || lastError.status === 0) {
+            break;
+          }
+        }
+        const codeLabel = lastError?.status ? `HTTP ${lastError.status}` : '網路錯誤';
+        throw new Error(`${codeLabel}：${lastError?.message || '無法連線至 Gemini API'}`);
+      }
+
       // Gemini API Caller (Optional when user enters their own API Key)
       async function callGeminiAPI({ textPrompt, imageBase64, imageMime }) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
         const instruction = `你是台灣記帳助手。請從使用者的語音文字或台灣發票/收據相片中，擷取：
 1. merchant (消費地點/店家名稱)
 2. date (消費日期，格式 YYYY-MM-DD，若未提及則填 ${getTodayISO()})
@@ -729,21 +796,14 @@
           });
         }
 
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
+        const { data, model } = await callGeminiWithFallback(apiKey, {
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: 'application/json' }
         });
 
-        if (!res.ok) {
-          throw new Error(`API 回應錯誤 (${res.status})`);
-        }
-        const data = await res.json();
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = JSON.parse(rawText);
+        const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const parsed = JSON.parse(cleanedJson);
 
         const validItems = Array.isArray(parsed.items) && parsed.items.length > 0
           ? parsed.items.map(it => ({
@@ -751,13 +811,13 @@
               amount: Math.max(0, Math.round(Number(it.amount) || 0)),
               category: CATEGORIES.includes(it.category) ? it.category : classifyItem(it.name, parsed.merchant)
             }))
-          : [{ name: '消費品項', amount: 0, category: '食' }];
+          : [{ name: '消費品項', amount: 0, category: '其他' }];
 
         return {
           merchant: String(parsed.merchant || '未辨識店家'),
           date: /^\d{4}-\d{2}-\d{2}$/.test(parsed.date) ? parsed.date : getTodayISO(),
           items: validItems,
-          source: imageBase64 ? 'Gemini AI 發票相片辨識' : 'Gemini AI 語音智慧解析'
+          source: imageBase64 ? `Gemini AI 發票辨識 (${model})` : `Gemini AI 語音解析 (${model})`
         };
       }
 
@@ -1371,7 +1431,7 @@
             showToast('AI 已完成拆帳與食衣住行分類');
             return;
           } catch (err) {
-            showToast('AI 連線失敗，已改用內建規則解析');
+            showToast(`AI 連線失敗（${err.message}），已改用內建規則解析`);
           }
         }
         const parsed = parseVoiceTextLocally(cleaned);
@@ -1398,8 +1458,8 @@
               showToast('發票辨識完成！請確認明細');
               return;
             } catch (err) {
-              showReceiptPreview(dataUrl, 'AI 辨識失敗，請檢查 API Key 或手動填入明細', false);
-              showToast('無法連線至 Gemini API，請檢查金鑰設定');
+              showReceiptPreview(dataUrl, `AI 辨識失敗：${err.message}`, false);
+              showToast(`連線失敗：${err.message}`);
             }
           } else {
             setTimeout(() => {
@@ -1693,9 +1753,33 @@
 
         // Settings Modal
         const settingsModal = document.getElementById('settings-modal');
+        const apiTestResult = document.getElementById('api-test-result');
         document.getElementById('btn-open-settings').addEventListener('click', () => {
           document.getElementById('input-api-key').value = apiKey;
+          apiTestResult.classList.add('hidden');
           settingsModal.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-test-api').addEventListener('click', async () => {
+          const testKey = document.getElementById('input-api-key').value.trim();
+          apiTestResult.classList.remove('hidden');
+          if (!testKey) {
+            apiTestResult.className = 'text-xs rounded-xl p-2.5 border bg-amber-50 border-amber-200 text-amber-800';
+            apiTestResult.textContent = '請先貼上 Gemini API Key 再測試。';
+            return;
+          }
+          apiTestResult.className = 'text-xs rounded-xl p-2.5 border bg-slate-50 border-slate-200 text-slate-600';
+          apiTestResult.textContent = '正在測試連線至 Gemini API...';
+          try {
+            const { model } = await callGeminiWithFallback(testKey, {
+              contents: [{ parts: [{ text: 'Reply with OK' }] }]
+            });
+            apiTestResult.className = 'text-xs rounded-xl p-2.5 border bg-emerald-50 border-emerald-200 text-emerald-800';
+            apiTestResult.textContent = `連線成功！已自動配對可用模型：${model}（請點「儲存設定」啟用）`;
+          } catch (err) {
+            apiTestResult.className = 'text-xs rounded-xl p-2.5 border bg-rose-50 border-rose-200 text-rose-800';
+            apiTestResult.textContent = `連線失敗 — ${err.message}`;
+          }
         });
         document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
         document.getElementById('btn-cancel-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
