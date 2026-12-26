@@ -1329,12 +1329,12 @@
     </div>
 
     <!-- Glowing Animated Character Button -->
-    <button id="btn-open-ai-assistant" type="button" aria-label="開啟 AI 帳本搜尋與分析小精靈"
+    <button id="btn-open-ai-assistant" type="button" aria-label="開啟小海貍饅頭 AI 帳本搜尋與分析"
       class="pointer-events-auto mascot-fab-btn relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center focus:outline-none group">
       <span class="mascot-aura absolute inset-0 rounded-full pointer-events-none"></span>
       <span class="mascot-sparkle-1 absolute -top-1 left-2 text-amber-400 text-sm pointer-events-none">✦</span>
       <span class="mascot-sparkle-2 absolute top-3 -right-1 text-pink-400 text-xs pointer-events-none">✧</span>
-      <img id="ai-mascot-fab-img" alt="AI 帳本小精靈" class="relative w-20 h-20 sm:w-24 sm:h-24 object-contain mascot-img-glow transition-transform group-hover:scale-105" />
+      <img id="ai-mascot-fab-img" alt="小海貍饅頭" class="relative w-20 h-20 sm:w-24 sm:h-24 object-contain mascot-img-glow transition-transform group-hover:scale-105" />
     </button>
   </div>
 
@@ -1345,14 +1345,14 @@
       <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 bg-gradient-to-r from-[#fff1f7] via-[#fff8eb] to-[#eefbf5] border-b border-pink-100 shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <div class="relative w-12 h-12 rounded-2xl bg-white/90 border border-pink-200 flex items-center justify-center shadow-xs shrink-0">
-            <img id="ai-modal-avatar-img" alt="小精靈" class="w-11 h-11 object-contain" />
+            <img id="ai-modal-avatar-img" alt="小海貍饅頭" class="w-11 h-11 object-contain" />
           </div>
           <div class="min-w-0">
             <h3 class="text-sm sm:text-base font-bold text-[#5c3d35] truncate flex items-center gap-1.5">
-              <span>AI 帳本小精靈</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-600">全站搜尋＋分析</span>
+              <span>小海貍饅頭</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-600">品項精準搜尋＋AI 分析</span>
             </h3>
-            <p class="text-[11px] text-[#8a6a62] truncate">語音或打字提問，自動合併分店統計與分析消費習慣</p>
+            <p class="text-[11px] text-[#8a6a62] truncate">語音或打字提問，精準拆出品項金額或合併分店統計</p>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -1376,6 +1376,14 @@
         <button type="button" data-ai-prompt="請幫我用 AI 分析我最近的消費習慣，找出花最多的地方並給我建議"
           class="ai-quick-chip shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 transition">
           ✨ AI 分析消費習慣
+        </button>
+        <button type="button" data-ai-prompt="請幫我整理近期買的水果消費金額，只算水果品項"
+          class="ai-quick-chip shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 transition">
+          🍓 近期水果品項總額
+        </button>
+        <button type="button" data-ai-prompt="請幫我整理近期買的飲料金額，只算飲料品項"
+          class="ai-quick-chip shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 transition">
+          🧋 近期飲料品項總額
         </button>
         <button type="button" data-ai-prompt="請幫我統計最近 7 天的消費總額與各類別佔比"
           class="ai-quick-chip shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 transition">
@@ -3845,13 +3853,13 @@
         btn.disabled = false;
       }
 
-      // ---- Global Floating AI Mascot & Search/Analytics Assistant ----
+      // ---- Global Floating AI Mascot & Search/Analytics Assistant (小海貍饅頭) ----
       const MASCOT_BUBBLE_PROMPTS = [
-        '✨ 想查哪段時間的消費統計嗎？點我問問！',
+        '✨ 我是小海貍饅頭！想查哪段時間的消費統計嗎？點我！',
+        '🍓 想算最近買了多少水果或飲料嗎？我會幫你只挑出對應品項喔！',
         '🛒 想知道近 3 個月 Costco 不同分店總共花了多少嗎？',
-        '🪄 要不要讓我用 AI 分析你的消費習慣？隨時來找我喔！',
-        '🎙️ 支援用說的或打字，幫你全站搜尋帳本與總結！',
-        '💡 想知道最近哪個分類花最多？點我馬上幫你算！'
+        '🪄 要不要讓小海貍饅頭用 AI 分析你的消費習慣？隨時找我聊！',
+        '🎙️ 支援用說的或打字，全站品項搜尋與消費分析都交給我！'
       ];
       let mascotBubbleIdx = 0;
       let mascotBubbleDismissed = false;
@@ -3885,6 +3893,53 @@
         { canonical: '大潤發 / 大全聯', aliases: ['大潤發', 'rt-mart'] },
         { canonical: 'PChome', aliases: ['pchome', '網路家庭'] }
       ];
+
+      // Strict item-level semantic concepts (with explicit exclusions to prevent false positives like 牛肉麵 in 飲料 or 蘋果汁 in 水果)
+      const ITEM_CONCEPTS = [
+        {
+          name: '水果',
+          triggers: ['水果', '鮮果', '果物'],
+          include: ['水果', '櫻桃', '蘋果', '香蕉', '橘子', '柑橘', '柳丁', '草莓', '葡萄', '芒果', '西瓜', '哈密瓜', '香瓜', '水蜜桃', '桃子', '芭樂', '奇異果', '藍莓', '覆盆莓', '酪梨', '木瓜', '鳳梨', '火龍果', '水梨', '梨子', '蓮霧', '柚子', '文旦', '柿子', '棗子', '釋迦', '百香果', '檸檬', '金桔', '龍眼', '荔枝', '楊桃', '石榴', '無花果', '李子', '梅子', 'cherry', 'apple', 'banana', 'grape', 'strawberry', 'blueberry', 'kiwi', 'mango', 'avocado'],
+          exclude: ['汁', '飲', '茶', '酒', '汽水', '氣泡', 'bellini', '奶', '糖', '餅', '乾', '干', '醬', '醋', '洗', '皂', '沐浴', '洗髮', '香氛', '護手', '麵', '飯', '肉', '雞', '豬', '牛', '魚', '湯', '衛生紙', '保鮮膜', 'applepress']
+        },
+        {
+          name: '飲料',
+          triggers: ['飲料', '飲品', '喝的', '手搖', '手搖飲', '果汁', '茶飲'],
+          include: ['飲料', '飲品', '果汁', '蘋果汁', '柳橙汁', '葡萄汁', '杏仁飲', '燕麥飲', '黑豆飲', '豆漿', '米漿', '鮮奶', '牛奶', '牛乳', '優酪乳', '多多', '咖啡', '拿鐵', '美式', '卡布', '紅茶', '綠茶', '烏龍茶', '青茶', '奶茶', '珍奶', '抹茶', '水果茶', '氣泡水', '礦泉水', '純水', '可樂', '雪碧', '汽水', '沙士', '舒跑', '寶礦力', '運動飲料', '啤酒', '紅酒', '白酒', '清酒', '梅酒', '調酒', '氣泡酒', 'bellini', 'juice', 'applepress', 'tea', 'coffee', 'latte', 'milk', 'soda', 'cola', 'water', 'beer', 'wine', 'drink', '手搖', '星冰樂', '冬瓜茶', '仙草茶', '青草茶', '麥茶', '無糖茶'],
+          exclude: ['麵', '飯', '便當', '鍋', '湯', '味噌湯', '雞', '豬', '牛', '肉', '魚', '蝦', '蛋', '菜', '吐司', '麵包', '蛋糕', '餅乾', '洋芋片', '衛生紙', '保鮮膜', '洗衣', '洗髮', '沐浴', '牙膏', '油', '醬油', '鹽', '糖果', '櫻桃', '香蕉', '奇異果']
+        },
+        {
+          name: '咖啡',
+          triggers: ['咖啡', 'coffee', '拿鐵', '美式'],
+          include: ['咖啡', '拿鐵', '美式', '卡布', '摩卡', '瑪奇朵', '濃縮', '手沖', '冰滴', '濾掛', '咖啡豆', '星冰樂', 'coffee', 'latte', 'espresso', 'americano', 'cappuccino', 'mocha'],
+          exclude: ['麵', '飯', '湯', '雞', '豬', '牛', '衛生紙', '保鮮膜']
+        },
+        {
+          name: '肉類／生鮮海鮮',
+          triggers: ['肉類', '生鮮', '肉品', '海鮮', '雞肉', '牛肉', '豬肉', '魚'],
+          include: ['雞胸', '雞腿', '雞肉', '牛肉', '牛排', '牛腱', '豬肉', '五花肉', '梅花豬', '松阪豬', '排骨', '絞肉', '羊肉', '鮭魚', '鯖魚', '鯛魚', '鱈魚', '蝦', '干貝', '透抽', '花枝', '蛤蜊', '生魚片', '香腸', '培根', '火腿'],
+          exclude: ['牛肉麵', '雞肉飯', '咖哩雞', '餅乾', '泡麵', '零食']
+        },
+        {
+          name: '零食／甜點',
+          triggers: ['零食', '點心', '甜點', '餅乾', '糖果', '宵夜'],
+          include: ['零食', '餅乾', '洋芋片', '巧克力', '糖果', '軟糖', '蛋糕', '布丁', '冰淇淋', '雪糕', '泡芙', '甜甜圈', '堅果', '海苔', '肉乾', '魷魚絲', '蛋捲', '鳳梨酥', '麻糬', '爆米花', '果凍', '豆花', '車輪餅', '雞蛋糕'],
+          exclude: ['衛生紙', '保鮮膜', '洗衣', '牛肉麵', '便當']
+        },
+        {
+          name: '日用品／居家耗材',
+          triggers: ['日用品', '日常用品', '生活用品', '居家用品', '清潔用品', '耗材'],
+          include: ['衛生紙', '面紙', '廚房紙巾', '濕紙巾', '保鮮膜', '鋁箔紙', '垃圾袋', '洗衣精', '洗衣球', '柔軟精', '洗碗精', '沐浴乳', '洗髮精', '護髮', '牙膏', '牙刷', '洗面乳', '肥皂', '洗手乳', '漂白水', '清潔劑', '菜瓜布', '海綿', '電池', '燈泡'],
+          exclude: ['牛肉麵', '櫻桃', '蘋果汁', '咖啡']
+        }
+      ];
+
+      function matchItemConcept(item, concept) {
+        const nameLower = String(item.name || '').toLowerCase();
+        if (!nameLower) return false;
+        if (concept.exclude && concept.exclude.some(ex => nameLower.includes(ex))) return false;
+        return concept.include.some(inc => nameLower.includes(inc));
+      }
 
       function resolveCanonicalBrand(merchantName) {
         const lower = String(merchantName || '').toLowerCase();
@@ -3936,14 +3991,14 @@
         if (!feed) return;
         feed.innerHTML = `
           <div class="flex items-start gap-2.5">
-            <img src="${MASCOT_ASSISTANT_IMG}" alt="小精靈" class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-200 p-0.5 object-contain shrink-0 mt-0.5" />
+            <img src="${MASCOT_ASSISTANT_IMG}" alt="小海貍饅頭" class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-200 p-0.5 object-contain shrink-0 mt-0.5" />
             <div class="rounded-2xl rounded-tl-sm bg-white border border-pink-100 shadow-xs px-3.5 py-3 text-xs sm:text-sm text-[#5c3d35] space-y-2 max-w-[88%]">
-              <p class="font-bold text-pink-600">哈囉！我是你的 AI 帳本小精靈 ✨</p>
-              <p class="leading-relaxed">你可以直接<strong>用說的</strong>或<strong>打字</strong>問我任何記帳統計問題，例如：</p>
+              <p class="font-bold text-pink-600">哈囉！我是你的小海貍饅頭 ✨</p>
+              <p class="leading-relaxed">你可以<strong>用說的</strong>或<strong>打字</strong>問我任何帳本問題！現在支援<strong>「品項級精準拆分」</strong>與<strong>「分店合併統計」</strong>：</p>
               <ul class="list-disc pl-4 space-y-1 text-slate-600 text-xs">
-                <li>「請幫我統計最近 3 個月在 <strong>Costco</strong> 的消費」（會自動合併新莊店、內湖店、好市多等分店！）</li>
-                <li>「幫我算 <strong>12 月 20 號到 23 號</strong>總共花了多少」</li>
-                <li>「請用 AI 分析我的消費習慣，找出可以省錢的地方」</li>
+                <li>「整理近期買的<strong>水果</strong>金額」→ 只挑出賣場與各店裡的水果品項，不會把整張發票算進去！</li>
+                <li>「整理近期買的<strong>飲料</strong>金額」→ 嚴格只抓飲品，不會混進牛肉麵等正餐！</li>
+                <li>「統計最近 3 個月在 <strong>Costco</strong> 的消費」→ 自動合併不同分店計算總額！</li>
               </ul>
             </div>
           </div>
@@ -3985,9 +4040,9 @@
         div.id = id;
         div.className = 'flex items-start gap-2.5';
         div.innerHTML = `
-          <img src="${MASCOT_ASSISTANT_IMG}" alt="小精靈" class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-200 p-0.5 object-contain shrink-0 mt-0.5" />
+          <img src="${MASCOT_ASSISTANT_IMG}" alt="小海貍饅頭" class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-200 p-0.5 object-contain shrink-0 mt-0.5" />
           <div class="rounded-2xl rounded-tl-sm bg-white border border-pink-100 shadow-xs px-3.5 py-3 text-xs text-pink-600 font-medium flex items-center gap-2">
-            <span class="animate-pulse">🪄 正在翻閱全部帳本、合併分店並計算統計結果...</span>
+            <span class="animate-pulse">🪄 小海貍饅頭正在逐項翻閱帳本、精準篩選品項...</span>
           </div>
         `;
         feed.appendChild(div);
@@ -3998,7 +4053,10 @@
       function appendAssistantResultCard(result) {
         const feed = document.getElementById('ai-chat-feed');
         if (!feed) return;
+        const isItemScope = result.scope === 'item';
+        const matchedItems = result.matchedItems || [];
         const matchedTxs = result.matchedTxs || [];
+        const matchCount = isItemScope ? matchedItems.length : matchedTxs.length;
         const totalAmt = result.totalAmount || 0;
         const groups = result.groups || [];
         const insights = result.insights || [];
@@ -4007,16 +4065,16 @@
         const kpiHtml = result.showKpi !== false ? `
           <div class="grid grid-cols-3 gap-2 pt-1">
             <div class="rounded-xl bg-pink-50/80 border border-pink-100 p-2.5 text-center">
-              <div class="text-[10px] text-pink-600 font-medium">合併總金額</div>
+              <div class="text-[10px] text-pink-600 font-medium">${isItemScope ? '品項合併總額' : '合併總金額'}</div>
               <div class="text-sm sm:text-base font-extrabold text-[#5c3d35] mt-0.5">${formatCurrency(totalAmt)}</div>
             </div>
             <div class="rounded-xl bg-amber-50/80 border border-amber-100 p-2.5 text-center">
-              <div class="text-[10px] text-amber-700 font-medium">符合筆數</div>
-              <div class="text-sm sm:text-base font-extrabold text-[#5c3d35] mt-0.5">${matchedTxs.length} 筆</div>
+              <div class="text-[10px] text-amber-700 font-medium">${isItemScope ? '符合品項數' : '符合筆數'}</div>
+              <div class="text-sm sm:text-base font-extrabold text-[#5c3d35] mt-0.5">${matchCount} ${isItemScope ? '項' : '筆'}</div>
             </div>
             <div class="rounded-xl bg-emerald-50/80 border border-emerald-100 p-2.5 text-center">
-              <div class="text-[10px] text-emerald-700 font-medium">平均單筆</div>
-              <div class="text-sm sm:text-base font-extrabold text-[#5c3d35] mt-0.5">${matchedTxs.length > 0 ? formatCurrency(Math.round(totalAmt / matchedTxs.length)) : 'NT$ 0'}</div>
+              <div class="text-[10px] text-emerald-700 font-medium">${isItemScope ? '平均單項' : '平均單筆'}</div>
+              <div class="text-sm sm:text-base font-extrabold text-[#5c3d35] mt-0.5">${matchCount > 0 ? formatCurrency(Math.round(totalAmt / matchCount)) : 'NT$ 0'}</div>
             </div>
           </div>
         ` : '';
@@ -4026,10 +4084,11 @@
             <div class="text-[11px] font-bold text-slate-600">${escapeHtml(result.groupByLabel || '分類／分店拆解')}</div>
             ${groups.slice(0, 8).map(g => {
               const pct = Math.min(100, Math.round(((Number(g.amount) || 0) / maxGroupAmt) * 100));
+              const unit = isItemScope ? '項' : '筆';
               return `
                 <div class="space-y-0.5">
                   <div class="flex items-center justify-between text-[11px]">
-                    <span class="font-medium text-slate-700 truncate pr-2">${escapeHtml(g.label)}${g.count ? ` <span class="text-slate-400">(${g.count}筆)</span>` : ''}</span>
+                    <span class="font-medium text-slate-700 truncate pr-2">${escapeHtml(g.label)}${g.count ? ` <span class="text-slate-400">(${g.count}${unit})</span>` : ''}</span>
                     <span class="font-bold text-slate-900 shrink-0">${formatCurrency(Number(g.amount) || 0)}</span>
                   </div>
                   <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
@@ -4043,40 +4102,62 @@
 
         const insightsHtml = insights.length > 0 ? `
           <div class="pt-2 space-y-1 border-t border-slate-100">
-            <div class="text-[11px] font-bold text-pink-600">💡 小精靈洞察與建議</div>
+            <div class="text-[11px] font-bold text-pink-600">💡 小海貍饅頭洞察與建議</div>
             <ul class="list-disc pl-4 space-y-1 text-xs text-slate-600 leading-relaxed">
               ${insights.map(ins => `<li>${escapeHtml(ins)}</li>`).join('')}
             </ul>
           </div>
         ` : '';
 
-        const txListHtml = matchedTxs.length > 0 ? `
-          <details class="pt-2 border-t border-slate-100 group">
-            <summary class="cursor-pointer text-[11px] font-semibold text-sky-600 hover:text-sky-700 select-none">
-              展開查看符合的 ${matchedTxs.length} 筆明細 ▾
-            </summary>
-            <div class="mt-2 max-h-48 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/60 px-2.5">
-              ${matchedTxs.slice(0, 40).map(tx => {
-                const sum = (tx.items || []).reduce((s, it) => s + (Number(it.amount) || 0), 0);
-                const itemNames = (tx.items || []).map(it => it.name).slice(0, 3).join('、') + ((tx.items || []).length > 3 ? '…' : '');
-                return `
+        let detailListHtml = '';
+        if (isItemScope && matchedItems.length > 0) {
+          detailListHtml = `
+            <details open class="pt-2 border-t border-slate-100 group">
+              <summary class="cursor-pointer text-[11px] font-semibold text-sky-600 hover:text-sky-700 select-none">
+                精準符合的 ${matchedItems.length} 個品項明細（已排除同發票無關品項）▾
+              </summary>
+              <div class="mt-2 max-h-52 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/60 px-2.5">
+                ${matchedItems.slice(0, 50).map(entry => `
                   <div class="py-2 flex items-center justify-between gap-2 text-[11px]">
                     <div class="min-w-0">
-                      <div class="font-semibold text-slate-800 truncate">${escapeHtml(tx.merchant || '未命名店家')} <span class="font-normal text-slate-400">· ${escapeHtml(tx.date || '')}</span></div>
-                      <div class="text-[10px] text-slate-500 truncate">${escapeHtml(itemNames)}</div>
+                      <div class="font-semibold text-slate-800 truncate">${escapeHtml(entry.itemName)}</div>
+                      <div class="text-[10px] text-slate-500 truncate">${escapeHtml(entry.merchant)} · ${escapeHtml(entry.date)} · ${escapeHtml(entry.category)}</div>
                     </div>
-                    <div class="font-bold text-slate-900 shrink-0">${formatCurrency(sum)}</div>
+                    <div class="font-bold text-pink-600 shrink-0">${formatCurrency(entry.amount)}</div>
                   </div>
-                `;
-              }).join('')}
-            </div>
-          </details>
-        ` : '';
+                `).join('')}
+              </div>
+            </details>
+          `;
+        } else if (!isItemScope && matchedTxs.length > 0) {
+          detailListHtml = `
+            <details class="pt-2 border-t border-slate-100 group">
+              <summary class="cursor-pointer text-[11px] font-semibold text-sky-600 hover:text-sky-700 select-none">
+                展開查看符合的 ${matchedTxs.length} 筆明細 ▾
+              </summary>
+              <div class="mt-2 max-h-48 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/60 px-2.5">
+                ${matchedTxs.slice(0, 40).map(tx => {
+                  const sum = (tx.items || []).reduce((s, it) => s + (Number(it.amount) || 0), 0);
+                  const itemNames = (tx.items || []).map(it => it.name).slice(0, 3).join('、') + ((tx.items || []).length > 3 ? '…' : '');
+                  return `
+                    <div class="py-2 flex items-center justify-between gap-2 text-[11px]">
+                      <div class="min-w-0">
+                        <div class="font-semibold text-slate-800 truncate">${escapeHtml(tx.merchant || '未命名店家')} <span class="font-normal text-slate-400">· ${escapeHtml(tx.date || '')}</span></div>
+                        <div class="text-[10px] text-slate-500 truncate">${escapeHtml(itemNames)}</div>
+                      </div>
+                      <div class="font-bold text-slate-900 shrink-0">${formatCurrency(sum)}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </details>
+          `;
+        }
 
         const div = document.createElement('div');
         div.className = 'flex items-start gap-2.5';
         div.innerHTML = `
-          <img src="${MASCOT_ASSISTANT_IMG}" alt="小精靈" class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-200 p-0.5 object-contain shrink-0 mt-0.5" />
+          <img src="${MASCOT_ASSISTANT_IMG}" alt="小海貍饅頭" class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-200 p-0.5 object-contain shrink-0 mt-0.5" />
           <div class="rounded-2xl rounded-tl-sm bg-white border border-pink-200/80 shadow-sm px-3.5 py-3 text-xs sm:text-sm text-[#5c3d35] space-y-2.5 w-full max-w-[90%]">
             <div class="flex items-center justify-between gap-2">
               <div class="font-bold text-slate-900 text-sm">${escapeHtml(result.title || '查詢結果')}</div>
@@ -4088,7 +4169,7 @@
             ${kpiHtml}
             ${groupsHtml}
             ${insightsHtml}
-            ${txListHtml}
+            ${detailListHtml}
           </div>
         `;
         feed.appendChild(div);
@@ -4133,6 +4214,11 @@
           d.setDate(d.getDate() - (n * 7 - 1));
           return { start: toISO(d), end: endStr, label: `最近 ${n} 週` };
         }
+        if (/近期|最近/.test(q) && !/全部|所有/.test(q)) {
+          const d = new Date(today);
+          d.setDate(d.getDate() - 29);
+          return { start: toISO(d), end: endStr, label: '近期（近 30 天）' };
+        }
         if (/本月|這個月|這月/.test(q)) {
           return { start: `${y}-${pad(today.getMonth() + 1)}-01`, end: endStr, label: '本月' };
         }
@@ -4155,6 +4241,17 @@
         return { start: '', end: '', label: '全部期間' };
       }
 
+      function buildItemGroupsByMerchant(matchedItems) {
+        const map = {};
+        matchedItems.forEach(entry => {
+          const k = resolveCanonicalBrand(entry.merchant);
+          if (!map[k]) map[k] = { label: k, amount: 0, count: 0 };
+          map[k].amount += entry.amount;
+          map[k].count += 1;
+        });
+        return Object.values(map).sort((a, b) => b.amount - a.amount);
+      }
+
       function runLocalLedgerSearch(query) {
         const q = String(query || '').trim();
         const qLower = q.toLowerCase();
@@ -4167,6 +4264,7 @@
           return true;
         });
 
+        // Detect optional brand filter (e.g., "Costco 買的水果" vs "Costco 消費")
         let matchedBrand = null;
         for (const b of BRAND_ALIASES) {
           if (b.aliases.some(a => qLower.includes(a))) {
@@ -4175,6 +4273,50 @@
           }
         }
 
+        // 1. Priority: Strict Item-Level Semantic Concept search (水果、飲料、咖啡、肉類、零食、日用品)
+        const matchedConcept = ITEM_CONCEPTS.find(c => c.triggers.some(t => qLower.includes(t)));
+        if (matchedConcept) {
+          const scopedPool = matchedBrand
+            ? pool.filter(tx => matchedBrand.aliases.some(a => String(tx.merchant || '').toLowerCase().includes(a)))
+            : pool;
+          const matchedItems = [];
+          scopedPool.forEach(tx => {
+            (tx.items || []).forEach((it, idx) => {
+              if (matchItemConcept(it, matchedConcept)) {
+                matchedItems.push({
+                  key: `${tx.id}#${idx}`,
+                  txId: tx.id,
+                  itemIndex: idx,
+                  itemName: it.name || '未命名品項',
+                  category: it.category || '其他',
+                  amount: Number(it.amount) || 0,
+                  merchant: tx.merchant || '未命名店家',
+                  date: tx.date || ''
+                });
+              }
+            });
+          });
+          const totalAmount = matchedItems.reduce((s, x) => s + x.amount, 0);
+          const groups = buildItemGroupsByMerchant(matchedItems);
+          const scopePrefix = matchedBrand ? `${range.label}在 ${matchedBrand.canonical} 買的` : `${range.label}買的`;
+          return {
+            engine: 'local',
+            scope: 'item',
+            title: `${scopePrefix}「${matchedConcept.name}」品項統計`,
+            summary: matchedItems.length > 0
+              ? `已逐筆拆出各店家／賣場發票中的「${matchedConcept.name}」品項（排除同發票無關商品），共 ${matchedItems.length} 項，合計 ${formatCurrency(totalAmount)}。`
+              : `在${range.label}中找不到符合「${matchedConcept.name}」的品項紀錄喔。`,
+            totalAmount,
+            matchedItems,
+            groupByLabel: '各店家／品牌小計（僅計入符合品項）',
+            groups,
+            insights: matchedItems.length > 0
+              ? [`單項最高為「${[...matchedItems].sort((a, b) => b.amount - a.amount)[0].itemName}」（${formatCurrency([...matchedItems].sort((a, b) => b.amount - a.amount)[0].amount)}）。`]
+              : ['若想查更早之前的紀錄，可以說「全部期間買的水果」或「最近3個月買的飲料」。']
+          };
+        }
+
+        // 2. Brand-level merged search (e.g., Costco 新莊店 + 內湖店 + 好市多)
         if (matchedBrand) {
           const matchedTxs = pool.filter(tx => {
             const hay = `${tx.merchant || ''} ${(tx.items || []).map(i => i.name).join(' ')}`.toLowerCase();
@@ -4192,6 +4334,7 @@
           const groups = Object.values(branchMap).sort((a, b) => b.amount - a.amount);
           return {
             engine: 'local',
+            scope: 'transaction',
             title: `${range.label}「${matchedBrand.canonical}」合併消費統計`,
             summary: matchedTxs.length > 0
               ? `已自動合併 ${groups.length} 個分店／名稱寫法，你在${range.label}共於 ${matchedBrand.canonical} 消費 ${matchedTxs.length} 筆，總計 ${formatCurrency(totalAmount)}。`
@@ -4206,12 +4349,14 @@
           };
         }
 
+        // 3. Payment method comparison
         if (/刷卡|信用卡|現金/.test(q) && /比較|比例|多少|統計|花/.test(q)) {
           const stat = computeStatsForTransactions(pool);
           const cardPct = stat.total > 0 ? Math.round((stat.cardTotal / stat.total) * 100) : 0;
           const cashPct = stat.total > 0 ? 100 - cardPct : 0;
           return {
             engine: 'local',
+            scope: 'transaction',
             title: `${range.label} 刷卡 vs 現金消費統計`,
             summary: `${range.label}總花費 ${formatCurrency(stat.total)}，其中刷卡佔 ${cardPct}%（${formatCurrency(stat.cardTotal)}），現金佔 ${cashPct}%（${formatCurrency(stat.cashTotal)}）。`,
             totalAmount: stat.total,
@@ -4225,34 +4370,52 @@
           };
         }
 
-        const matchedCat = CATEGORIES.find(c => q.includes(`「${c}」`) || q.includes(`${c}類`) || (q.length <= 12 && q.includes(c)));
+        // 4. Category item-level filter (食衣住行育樂醫)
+        const matchedCat = CATEGORIES.find(c => q.includes(`「${c}」`) || q.includes(`${c}類`) || (q.length <= 10 && q.includes(c)));
         if (matchedCat && !/習慣|分析|健檢/.test(q)) {
-          const matchedTxs = pool.filter(tx => (tx.items || []).some(i => i.category === matchedCat));
-          let totalAmount = 0;
-          const locMap = {};
-          matchedTxs.forEach(tx => {
-            const catSum = (tx.items || []).filter(i => i.category === matchedCat).reduce((s, i) => s + (Number(i.amount) || 0), 0);
-            totalAmount += catSum;
-            const brand = resolveCanonicalBrand(tx.merchant);
-            if (!locMap[brand]) locMap[brand] = { label: brand, amount: 0, count: 0 };
-            locMap[brand].amount += catSum;
-            locMap[brand].count += 1;
+          const matchedItems = [];
+          pool.forEach(tx => {
+            (tx.items || []).forEach((it, idx) => {
+              if (it.category === matchedCat) {
+                matchedItems.push({
+                  key: `${tx.id}#${idx}`,
+                  txId: tx.id,
+                  itemIndex: idx,
+                  itemName: it.name || '未命名品項',
+                  category: it.category,
+                  amount: Number(it.amount) || 0,
+                  merchant: tx.merchant || '未命名店家',
+                  date: tx.date || ''
+                });
+              }
+            });
           });
-          const groups = Object.values(locMap).sort((a, b) => b.amount - a.amount);
+          const totalAmount = matchedItems.reduce((s, x) => s + x.amount, 0);
+          const groups = buildItemGroupsByMerchant(matchedItems);
           return {
             engine: 'local',
-            title: `${range.label}「${matchedCat}」類別消費統計`,
-            summary: `${range.label}在「${matchedCat}」類別共有 ${matchedTxs.length} 筆相關消費，合計 ${formatCurrency(totalAmount)}。`,
+            scope: 'item',
+            title: `${range.label}「${matchedCat}」類別品項統計`,
+            summary: `${range.label}在「${matchedCat}」類別共拆出 ${matchedItems.length} 個品項，合計 ${formatCurrency(totalAmount)}。`,
             totalAmount,
-            matchedTxs,
-            groupByLabel: '主要消費店家（已合併分店）',
+            matchedItems,
+            groupByLabel: '主要消費店家（僅計入該類別品項）',
             groups,
             insights: groups.length > 0 ? [`「${matchedCat}」類花費最高的是「${groups[0].label}」（${formatCurrency(groups[0].amount)}）。`] : []
           };
         }
 
-        const isGeneralAnalytics = /習慣|分析|健檢|總結|總共|多少|佔比|排行|消費/.test(q) && (range.label !== '全部期間' || /習慣|分析|健檢|總結|排行/.test(q));
-        if (isGeneralAnalytics) {
+        // 5. Extract specific item keyword first before falling into general analytics!
+        const cleanedKw = q
+          .replace(/請幫我|幫我|小海貍饅頭|整理|統計|查詢|找一下|找出|列出|計算|算出|看一下|查看/g, '')
+          .replace(/(?:最近|近)\s*(?:\d+|十二|[一二兩三四五六七八九十])\s*(?:個?月|[天日週周])/g, '')
+          .replace(/\d{1,2}\s*[\/月]\s*\d{1,2}\s*[日號]?\s*(?:到|至|~|～|-)\s*(?:\d{1,2}\s*[\/月]\s*)?\d{1,2}\s*[日號]?/g, '')
+          .replace(/近期|最近|本月|這個月|上個月|今年|全部期間|全部|所有/g, '')
+          .replace(/只算|品項|我買的|買的|所買的|的消費|的金額|金額|花費|花了多少|多少錢|消費|開銷|總額|總共|有哪些|在|了|嗎|呢|\?|？/g, '')
+          .trim();
+
+        const isExplicitHabitOrOverview = /習慣|分析|健檢|總結|排行|佔比/.test(q) || (!cleanedKw && /總|多少|統計|花|消費|開銷/.test(q));
+        if (isExplicitHabitOrOverview) {
           const stat = computeStatsForTransactions(pool);
           const brandMap = {};
           pool.forEach(tx => {
@@ -4268,6 +4431,7 @@
           const topPct = topCat && stat.total > 0 ? Math.round((topCat.amount / stat.total) * 100) : 0;
           return {
             engine: 'local',
+            scope: 'transaction',
             title: `${range.label} 消費總結與習慣分析`,
             summary: pool.length > 0
               ? `${range.label}共有 ${pool.length} 筆消費，總金額 ${formatCurrency(stat.total)}。最大開銷類別為「${topCat ? topCat.label : '無'}」（佔 ${topPct}%），最高消費品牌為「${topBrands[0] ? topBrands[0].label : '無'}」（合併分店後 ${formatCurrency(topBrands[0] ? topBrands[0].amount : 0)}）。`
@@ -4279,16 +4443,51 @@
             insights: pool.length > 0 ? [
               `前三大花費分類：${topCats.slice(0, 3).map(c => `${c.label}(${formatCurrency(c.amount)})`).join('、')}。`,
               `刷卡佔 ${stat.total > 0 ? Math.round((stat.cardTotal / stat.total) * 100) : 0}%（${formatCurrency(stat.cardTotal)}），現金 ${formatCurrency(stat.cashTotal)}。`,
-              apiKey ? '可隨時再問更細的問題（例如特定商品或跨月對比）！' : '在右上角設定 Gemini API Key 後，可解鎖更深入的 AI 自然語言語意搜尋喔！'
+              apiKey ? '可隨時再問特定品項（例如水果、飲料或保鮮膜）！' : '在右上角設定 Gemini API Key 後，小海貍饅頭就能進行更聰明的語意品項辨識喔！'
             ] : []
           };
         }
 
-        const cleanedKw = q.replace(/請幫我|幫我|統計|查詢|找一下|找出|最近\d+個?月|近\d+個?月|最近\d+天|本月|上個月|今年|的消費|花了多少|多少錢|消費|總共|在/g, '').trim();
+        // 6. Item-level free keyword search (ONLY sums matching items, never the entire supermarket receipt!)
         const kws = cleanedKw.split(/[\s,、，]+/).filter(w => w.length >= 1);
+        const matchedItems = [];
+        pool.forEach(tx => {
+          (tx.items || []).forEach((it, idx) => {
+            const itemNameLower = String(it.name || '').toLowerCase();
+            if (kws.length > 0 && kws.some(k => itemNameLower.includes(k.toLowerCase()))) {
+              matchedItems.push({
+                key: `${tx.id}#${idx}`,
+                txId: tx.id,
+                itemIndex: idx,
+                itemName: it.name || '未命名品項',
+                category: it.category || '其他',
+                amount: Number(it.amount) || 0,
+                merchant: tx.merchant || '未命名店家',
+                date: tx.date || ''
+              });
+            }
+          });
+        });
+
+        if (matchedItems.length > 0) {
+          const totalAmount = matchedItems.reduce((s, x) => s + x.amount, 0);
+          return {
+            engine: 'local',
+            scope: 'item',
+            title: `「${cleanedKw}」品項搜尋統計（${range.label}）`,
+            summary: `在${range.label}精準找到 ${matchedItems.length} 個包含「${cleanedKw}」的品項（僅加總符合品項），合計 ${formatCurrency(totalAmount)}。`,
+            totalAmount,
+            matchedItems,
+            groupByLabel: '各店家小計',
+            groups: buildItemGroupsByMerchant(matchedItems),
+            insights: []
+          };
+        }
+
+        // Otherwise fallback to merchant-name match
         const matchedTxs = kws.length === 0 ? pool : pool.filter(tx => {
-          const hay = `${tx.merchant || ''} ${tx.tripName || ''} ${(tx.items || []).map(i => i.name + ' ' + i.category).join(' ')}`.toLowerCase();
-          return kws.some(k => hay.includes(k.toLowerCase()));
+          const mLower = `${tx.merchant || ''} ${tx.tripName || ''}`.toLowerCase();
+          return kws.some(k => mLower.includes(k.toLowerCase()));
         });
         const totalAmount = matchedTxs.reduce((s, tx) => s + (tx.items || []).reduce((ss, i) => ss + (Number(i.amount) || 0), 0), 0);
         const brandMap = {};
@@ -4301,10 +4500,11 @@
         });
         return {
           engine: 'local',
+          scope: 'transaction',
           title: cleanedKw ? `「${cleanedKw}」搜尋統計（${range.label}）` : `${range.label} 消費統計`,
           summary: matchedTxs.length > 0
             ? `在${range.label}找到 ${matchedTxs.length} 筆符合「${cleanedKw || '全部'}」的消費，合計 ${formatCurrency(totalAmount)}。`
-            : `在${range.label}找不到包含「${cleanedKw}」的紀錄，可以試著換個關鍵字或放寬時間區間。`,
+            : `在${range.label}找不到包含「${cleanedKw}」的品項或店家紀錄，可以換個關鍵字或放寬時間區間試試。`,
           totalAmount,
           matchedTxs,
           groupByLabel: '符合店家明細',
@@ -4321,8 +4521,9 @@
         if (transactions.length === 0) {
           appendAssistantResultCard({
             engine: 'local',
+            scope: 'transaction',
             title: '帳本目前是空的',
-            summary: '目前還沒有任何記帳紀錄喔！先去「快速記帳」記一筆，或是載入示範帳目，再來找我幫你統計分析吧 ✨',
+            summary: '目前還沒有任何記帳紀錄喔！先去「快速記帳」記一筆，或是載入示範帳目，再來找小海貍饅頭幫你統計分析吧 ✨',
             showKpi: false,
             matchedTxs: [],
             groups: [],
@@ -4337,41 +4538,101 @@
 
         try {
           if (apiKey) {
-            const compactRows = transactions.slice(0, 350).map(tx => {
-              const txSum = (tx.items || []).reduce((s, i) => s + (Number(i.amount) || 0), 0);
-              const itemsBrief = (tx.items || []).map(i => `${i.name}(${i.category}:${i.amount})`).join(',');
-              return `${tx.id}|${tx.date}|${tx.merchant}|${tx.paymentMethod === 'card' ? '刷卡' : '現金'}|${txSum}|${itemsBrief}`;
-            }).join('\n');
+            // Serialize EVERY line item with its exact itemKey (txId#itemIndex) so Gemini can do item-level filtering!
+            const itemLookup = new Map();
+            const itemRows = [];
+            transactions.slice(0, 300).forEach(tx => {
+              const pay = tx.paymentMethod === 'card' ? '刷卡' : '現金';
+              (tx.items || []).forEach((it, idx) => {
+                const key = `${tx.id}#${idx}`;
+                const amt = Number(it.amount) || 0;
+                itemLookup.set(key, {
+                  key,
+                  txId: tx.id,
+                  itemIndex: idx,
+                  itemName: it.name || '未命名品項',
+                  category: it.category || '其他',
+                  amount: amt,
+                  merchant: tx.merchant || '未命名店家',
+                  date: tx.date || ''
+                });
+                itemRows.push(`${key}|${tx.date}|${tx.merchant}|${pay}|${it.name}|${it.category}|${amt}`);
+              });
+            });
 
-            const prompt = `你是「快記 AI 記帳」的親切可愛 AI 帳本小精靈。今天日期是 ${getTodayISO()}。
-以下是使用者的記帳明細（格式：id|日期|店名|付款|總額|品項(分類:金額)）：
-${compactRows}
+            const prompt = `你是「快記 AI 記帳」的親切可愛助手「小海貍饅頭」。今天日期是 ${getTodayISO()}。
+以下是使用者的「逐項」消費明細（每行格式：itemKey|日期|店名|付款|品項名稱|分類|金額，其中 itemKey 格式為 txId#品項序號）：
+${itemRows.join('\n')}
 
 使用者提問：「${query}」
 
-請嚴格遵守以下規則並只回傳 JSON（不要加 markdown 標記）：
-1. 精準解析時間區間（如「最近3個月」即從今天往回推3個月；「12月20號到23號」即 2026-12-20 至 2026-12-23）。
-2. **跨分店與品牌合併**：例如使用者問「Costco」，必須把「COSTCO 新莊店 #5011」「Costco 內湖店」「好市多」等所有同品牌不同分店或中英文別名都一起納入 matchedIds！同理適用於 7-11/統一超商、全家、全聯、星巴克、UNIQLO、家樂福等。
-3. 若使用者問「消費習慣分析」或總結，則把相關期間的所有交易 id 放入 matchedIds，並在 groups 依主要品牌（合併分店後）或分類整理，並在 insights 給予 2-3 條具體且實用的繁體中文洞察與省錢建議。
-4. JSON 格式：
+請嚴格遵守以下規則，並只回傳純 JSON（不要加 markdown 標記）：
+1. **區分「品項級 (item)」與「整筆交易級 (transaction)」**：
+   - 若使用者詢問的是特定商品、食材、物件或語意類別（例如：「水果」「飲料」「咖啡」「生鮮」「零食」「保鮮膜」「衛生紙」「紅龍牛肉麵」「在 Costco 買的飲料」），**必須設定 "scope": "item"**，並只在 matchedItemKeys 放入**真正符合該品項概念的 itemKey**！絕對不可把同一張賣場發票裡其他無關商品的 itemKey 放進來！
+   - 若使用者詢問的是某店家/品牌總消費（例如「最近3個月在 Costco 的消費」）、某段時間總花費、付款方式比較、或整體消費習慣分析，則設定 **"scope": "transaction"**，並在 matchedTxIds 放入符合的交易 txId（不含 #序號），且自動合併同品牌不同分店與中英文別名（如 COSTCO 新莊店、Costco 內湖店、好市多都算 Costco）。
+2. **嚴格語意排除（寧缺勿濫，不可誤抓不相關品項！）**：
+   - 例如問「飲料」：只納入果汁（如蘋果汁）、茶飲、咖啡、鮮奶/牛奶、豆漿、杏仁飲、氣泡水、汽水、手搖飲、調酒/酒類飲品（如 BELLINI PEACH）；**嚴格排除** 牛肉麵、便當、咖哩雞、味噌湯、嫩雞胸、櫻桃等固體食物或湯品、衛生紙、保鮮膜！
+   - 例如問「水果」：只納入生鮮水果（如櫻桃、蘋果、香蕉、草莓、葡萄、橘子、奇異果等）；**嚴格排除** 蘋果汁/果汁/水果調酒（那是飲料）、水果口味零食、肉類、正餐、日用品！
+   - 若不確定某品項是否屬於該範疇，寧可排除也不要誤納入明顯無關的商品。
+3. **精準解析時間**：
+   - 「近期」預設看近 30 天（除非該期間無資料可說明並提示）；「最近3個月」即從 ${getTodayISO()} 往回推 3 個月；「12月20號到23號」即 2026-12-20 至 2026-12-23。
+4. JSON 輸出格式：
 {
-  "title": "簡短標題（15字內）",
-  "summary": "親切且重點明確的繁體中文總結（2-4句話）",
-  "matchedIds": ["符合條件的交易id陣列"],
-  "groupByLabel": "分組標題（例如：各分店合併統計、消費類別分布）",
-  "groups": [{"label": "分組名稱", "amount": 數字, "count": 筆數}],
-  "insights": ["洞察或建議1", "洞察或建議2"]
+  "scope": "item" 或 "transaction",
+  "title": "簡短標題（18字內）",
+  "summary": "以小海貍饅頭親切口吻寫出重點明確的繁體中文總結（2-3句話）",
+  "matchedItemKeys": ["當 scope=item 時填入精準符合的 itemKey，例如 tx_1#6"],
+  "matchedTxIds": ["當 scope=transaction 時填入符合的 txId，例如 tx_1"],
+  "groupByLabel": "分組標題（例如：各店家水果小計、各分店合併統計）",
+  "insights": ["具體洞察或建議1", "具體洞察或建議2"]
 }`;
 
             try {
               const parsed = await callGeminiRawParts([{ text: prompt }], { jsonMode: true });
-              const txById = new Map(transactions.map(t => [t.id, t]));
-              const matchedIds = Array.isArray(parsed.matchedIds) ? parsed.matchedIds : [];
-              const matchedTxs = matchedIds.map(id => txById.get(id)).filter(Boolean);
-              const exactTotal = matchedTxs.reduce((s, tx) => s + (tx.items || []).reduce((ss, i) => ss + (Number(i.amount) || 0), 0), 0);
+              const scope = parsed.scope === 'item' ? 'item' : 'transaction';
 
-              let groups = Array.isArray(parsed.groups) ? parsed.groups.filter(g => g && g.label) : [];
-              if (groups.length === 0 && matchedTxs.length > 0) {
+              if (scope === 'item') {
+                const rawKeys = Array.isArray(parsed.matchedItemKeys) ? parsed.matchedItemKeys : [];
+                const seenKeys = new Set();
+                const matchedItems = [];
+                rawKeys.forEach(k => {
+                  const cleanK = String(k || '').trim();
+                  if (!seenKeys.has(cleanK) && itemLookup.has(cleanK)) {
+                    seenKeys.add(cleanK);
+                    matchedItems.push(itemLookup.get(cleanK));
+                  }
+                });
+                const exactTotal = matchedItems.reduce((s, x) => s + x.amount, 0);
+                const groups = buildItemGroupsByMerchant(matchedItems);
+
+                if (loadingEl) loadingEl.remove();
+                appendAssistantResultCard({
+                  engine: 'gemini',
+                  scope: 'item',
+                  title: parsed.title || '品項精準統計結果',
+                  summary: parsed.summary || `已精準篩選出 ${matchedItems.length} 個符合品項，總計 ${formatCurrency(exactTotal)}。`,
+                  totalAmount: exactTotal,
+                  matchedItems,
+                  groupByLabel: parsed.groupByLabel || '各店家／品牌小計（僅計入符合品項）',
+                  groups,
+                  insights: Array.isArray(parsed.insights) ? parsed.insights : []
+                });
+                return;
+              } else {
+                const txById = new Map(transactions.map(t => [t.id, t]));
+                const rawIds = Array.isArray(parsed.matchedTxIds)
+                  ? parsed.matchedTxIds
+                  : (Array.isArray(parsed.matchedIds) ? parsed.matchedIds : []);
+                const seenTx = new Set();
+                const matchedTxs = [];
+                rawIds.forEach(id => {
+                  const cleanId = String(id || '').split('#')[0].trim();
+                  if (!seenTx.has(cleanId) && txById.has(cleanId)) {
+                    seenTx.add(cleanId);
+                    matchedTxs.push(txById.get(cleanId));
+                  }
+                });
+                const exactTotal = matchedTxs.reduce((s, tx) => s + (tx.items || []).reduce((ss, i) => ss + (Number(i.amount) || 0), 0), 0);
                 const gm = {};
                 matchedTxs.forEach(tx => {
                   const k = (tx.merchant || '未命名店家').trim();
@@ -4380,21 +4641,22 @@ ${compactRows}
                   gm[k].amount += sum;
                   gm[k].count += 1;
                 });
-                groups = Object.values(gm).sort((a, b) => b.amount - a.amount);
-              }
+                const groups = Object.values(gm).sort((a, b) => b.amount - a.amount);
 
-              if (loadingEl) loadingEl.remove();
-              appendAssistantResultCard({
-                engine: 'gemini',
-                title: parsed.title || 'AI 搜尋統計結果',
-                summary: parsed.summary || `共找到 ${matchedTxs.length} 筆符合紀錄，總計 ${formatCurrency(exactTotal)}。`,
-                totalAmount: exactTotal,
-                matchedTxs,
-                groupByLabel: parsed.groupByLabel || '合併分組統計',
-                groups,
-                insights: Array.isArray(parsed.insights) ? parsed.insights : []
-              });
-              return;
+                if (loadingEl) loadingEl.remove();
+                appendAssistantResultCard({
+                  engine: 'gemini',
+                  scope: 'transaction',
+                  title: parsed.title || 'AI 搜尋統計結果',
+                  summary: parsed.summary || `共找到 ${matchedTxs.length} 筆符合紀錄，總計 ${formatCurrency(exactTotal)}。`,
+                  totalAmount: exactTotal,
+                  matchedTxs,
+                  groupByLabel: parsed.groupByLabel || '各分店／店家合併統計',
+                  groups,
+                  insights: Array.isArray(parsed.insights) ? parsed.insights : []
+                });
+                return;
+              }
             } catch (aiErr) {
               console.warn('AI assistant fallback:', aiErr);
             }
@@ -4425,7 +4687,7 @@ ${compactRows}
           aiChatRecognition.onstart = () => {
             aiChatIsListening = true;
             if (btn) btn.classList.add('bg-rose-500', 'text-white', 'animate-pulse');
-            if (inp) inp.placeholder = '🎙️ 正在聆聽你的問題...';
+            if (inp) inp.placeholder = '🎙️ 小海貍饅頭正在聆聽你的問題...';
           };
           aiChatRecognition.onresult = (ev) => {
             let transcript = '';
@@ -4442,12 +4704,12 @@ ${compactRows}
           aiChatRecognition.onerror = () => {
             aiChatIsListening = false;
             if (btn) btn.classList.remove('bg-rose-500', 'text-white', 'animate-pulse');
-            if (inp) inp.placeholder = '說或輸入問題，例如：統計近3個月Costco消費...';
+            if (inp) inp.placeholder = '說或輸入問題，例如：整理近期買的水果、近3個月Costco消費...';
           };
           aiChatRecognition.onend = () => {
             aiChatIsListening = false;
             if (btn) btn.classList.remove('bg-rose-500', 'text-white', 'animate-pulse');
-            if (inp) inp.placeholder = '說或輸入問題，例如：統計近3個月Costco消費...';
+            if (inp) inp.placeholder = '說或輸入問題，例如：整理近期買的水果、近3個月Costco消費...';
           };
         }
         if (aiChatIsListening) {
