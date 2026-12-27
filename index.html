@@ -364,20 +364,30 @@
               <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-medium">OCR 明細拆帳</span>
             </div>
 
-            <!-- Upload / Preview Zone -->
+            <!-- Upload / Preview Zone (Only 2 Large Action Buttons) -->
             <div id="dropzone"
-              class="mt-5 relative rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 hover:border-sky-400 hover:bg-sky-50/40 transition p-4 flex flex-col items-center justify-center min-h-[176px] cursor-pointer overflow-hidden">
+              class="mt-5 relative rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 transition p-4 flex flex-col items-center justify-center min-h-[220px] overflow-hidden">
               <input id="receipt-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
+              <input id="receipt-gallery-input" type="file" accept="image/*" class="hidden" />
 
-              <div id="upload-placeholder" class="text-center space-y-2">
-                <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-100 text-sky-600 flex items-center justify-center mx-auto">
-                  <i data-lucide="scan-line" class="w-6 h-6"></i>
-                </div>
-                <div class="text-sm font-semibold text-slate-800">點擊拍照或選擇發票相片</div>
-                <p class="text-xs text-slate-500">支援 JPG / PNG / WebP · 填入 Gemini API Key 即可即時辨識真實照片</p>
+              <div id="upload-placeholder" class="w-full grid grid-cols-2 gap-3.5">
+                <button id="btn-receipt-camera" type="button"
+                  class="flex flex-col items-center justify-center gap-2.5 py-7 px-4 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 active:scale-[0.98] text-white shadow-md transition">
+                  <span class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                    <i data-lucide="camera" class="w-7 h-7"></i>
+                  </span>
+                  <span class="text-base font-bold tracking-wide">立即拍照</span>
+                </button>
+                <label for="receipt-gallery-input" id="btn-receipt-gallery"
+                  class="cursor-pointer flex flex-col items-center justify-center gap-2.5 py-7 px-4 rounded-2xl bg-white hover:bg-pink-50 active:scale-[0.98] text-[#5c3d35] hover:text-pink-700 border-2 border-pink-200 hover:border-pink-400 shadow-sm transition">
+                  <span class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-500 flex items-center justify-center">
+                    <i data-lucide="image" class="w-7 h-7"></i>
+                  </span>
+                  <span class="text-base font-bold tracking-wide">從相片庫選擇</span>
+                </label>
               </div>
 
-              <div id="preview-wrapper" class="hidden w-full flex flex-col items-center gap-2">
+              <div id="preview-wrapper" class="hidden w-full flex flex-col items-center gap-3">
                 <div class="relative max-h-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                   <img id="receipt-preview-img" alt="發票預覽" class="max-h-44 w-auto object-contain max-w-full" />
                   <div id="scan-overlay" class="hidden absolute inset-0 bg-slate-900/20">
@@ -385,29 +395,17 @@
                   </div>
                 </div>
                 <div id="preview-caption" class="text-xs font-medium text-slate-600">準備辨識...</div>
+                <div class="grid grid-cols-2 gap-2.5 w-full max-w-xs pt-1">
+                  <button id="btn-receipt-re-camera" type="button"
+                    class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition">
+                    <i data-lucide="camera" class="w-4 h-4"></i> 立即拍照
+                  </button>
+                  <label for="receipt-gallery-input" id="btn-receipt-re-gallery"
+                    class="cursor-pointer inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white hover:bg-pink-50 text-pink-700 border border-pink-200 text-xs font-bold shadow-xs transition">
+                    <i data-lucide="image" class="w-4 h-4"></i> 從相片庫選擇
+                  </label>
+                </div>
               </div>
-            </div>
-          </div>
-
-          <!-- Sample Taiwan Receipts for Instant Demo -->
-          <div>
-            <div class="text-[11px] font-medium text-slate-400 mb-2">或點選台灣模擬發票體驗自動辨識：</div>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" class="receipt-sample-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition text-left"
-                data-receipt="pxmart">
-                <span class="text-xs font-bold text-slate-800">全聯福利中心</span>
-                <span class="text-[11px] text-slate-500 mt-0.5">食 + 住 · 4品項</span>
-              </button>
-              <button type="button" class="receipt-sample-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition text-left"
-                data-receipt="cpc">
-                <span class="text-xs font-bold text-slate-800">中油 + 7-11</span>
-                <span class="text-[11px] text-slate-500 mt-0.5">行 + 食 · 3品項</span>
-              </button>
-              <button type="button" class="receipt-sample-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition text-left"
-                data-receipt="uniqlo">
-                <span class="text-xs font-bold text-slate-800">UNIQLO 門市</span>
-                <span class="text-[11px] text-slate-500 mt-0.5">衣 · 3品項</span>
-              </button>
             </div>
           </div>
         </div>
@@ -544,21 +542,31 @@
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 font-medium">翻譯＋原文留存</span>
           </div>
 
-          <label for="travel-receipt-input" id="travel-upload-zone"
-            class="cursor-pointer flex flex-col items-center justify-center py-5 px-4 rounded-xl bg-slate-50/80 border-2 border-dashed border-slate-200 hover:border-pink-400 hover:bg-pink-50/30 transition text-center space-y-1.5">
-            <div id="travel-upload-placeholder" class="space-y-1.5">
-              <div class="w-11 h-11 rounded-2xl bg-white shadow-xs border border-slate-200 flex items-center justify-center mx-auto text-pink-500">
-                <i data-lucide="camera" class="w-5 h-5"></i>
-              </div>
-              <div class="text-sm font-semibold text-slate-700">點擊拍攝或上傳外文收據</div>
-              <p class="text-xs text-slate-500">AI 自動辨識幣別、翻譯成中文分類，並把原文寫入備註</p>
+          <div id="travel-upload-zone"
+            class="flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-50/80 border-2 border-dashed border-slate-200 transition text-center space-y-3">
+            <input id="travel-receipt-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+            <input id="travel-receipt-input" type="file" accept="image/*" class="hidden" />
+            <div id="travel-upload-placeholder" class="w-full grid grid-cols-2 gap-3">
+              <button id="btn-travel-camera" type="button"
+                class="flex flex-col items-center justify-center gap-2 py-5 px-3 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 active:scale-[0.98] text-white shadow-md transition">
+                <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center">
+                  <i data-lucide="camera" class="w-6 h-6"></i>
+                </span>
+                <span class="text-sm sm:text-base font-bold">立即拍照</span>
+              </button>
+              <label for="travel-receipt-input" id="btn-travel-gallery"
+                class="cursor-pointer flex flex-col items-center justify-center gap-2 py-5 px-3 rounded-2xl bg-white hover:bg-pink-50 active:scale-[0.98] text-[#5c3d35] hover:text-pink-700 border-2 border-pink-200 hover:border-pink-400 shadow-sm transition">
+                <span class="w-11 h-11 rounded-xl bg-pink-50 text-pink-500 flex items-center justify-center">
+                  <i data-lucide="image" class="w-6 h-6"></i>
+                </span>
+                <span class="text-sm sm:text-base font-bold">從相片庫選擇</span>
+              </label>
             </div>
             <div id="travel-preview-wrapper" class="hidden w-full space-y-2">
               <img id="travel-preview-img" alt="外文收據預覽" class="max-h-40 max-w-full h-auto mx-auto rounded-lg shadow-xs border border-slate-200 object-contain" />
               <p id="travel-preview-caption" class="text-xs text-slate-600 font-medium"></p>
             </div>
-            <input id="travel-receipt-input" type="file" accept="image/*" class="hidden" />
-          </label>
+          </div>
 
           <div class="space-y-1.5">
             <span class="text-[11px] text-slate-500 block">或點選外文收據模擬測試翻譯與匯率換算：</span>
@@ -1413,6 +1421,42 @@
           <span>發問</span>
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- In-App Live Rear Camera Modal (Bypasses Android Photo Picker so 立即拍照 always opens camera!) -->
+  <div id="live-camera-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 flex flex-col items-center justify-between p-4">
+    <div class="w-full max-w-lg flex items-center justify-between text-white">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-sm font-bold">拍攝發票／收據</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-cam-flip" type="button" title="切換鏡頭"
+          class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 切換鏡頭
+        </button>
+        <button id="btn-cam-close" type="button" aria-label="關閉相機"
+          class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative w-full max-w-lg flex-1 my-3 rounded-2xl overflow-hidden bg-black flex items-center justify-center border border-white/15">
+      <video id="live-camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+      <!-- Receipt alignment guide frame -->
+      <div class="pointer-events-none absolute inset-6 sm:inset-8 border-2 border-dashed border-white/50 rounded-2xl"></div>
+      <div id="live-camera-hint" class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/60 text-white/90 text-[11px] font-medium whitespace-nowrap">
+        請將發票對準框線，保持清晰後按下快門
+      </div>
+    </div>
+
+    <div class="w-full max-w-lg flex items-center justify-center gap-6 pb-2">
+      <button id="btn-cam-shutter" type="button" aria-label="拍照"
+        class="w-18 h-18 p-1.5 rounded-full border-4 border-white bg-white/20 hover:bg-white/30 active:scale-95 transition flex items-center justify-center">
+        <span class="w-14 h-14 rounded-full bg-white block shadow-lg"></span>
+      </button>
     </div>
   </div>
 
@@ -5143,16 +5187,102 @@ ${itemRows.join('\n')}
           });
         });
 
-        // Receipt Upload & Dropzone
-        const dropzone = document.getElementById('dropzone');
+        // In-App Live Camera Controller (ensures 立即拍照 genuinely opens rear camera on Android/iOS/Desktop)
+        let liveCameraStream = null;
+        let liveCameraFacing = 'environment';
+        let liveCameraTarget = 'domestic'; // 'domestic' | 'travel'
+
+        function stopLiveCamera() {
+          if (liveCameraStream) {
+            liveCameraStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+            liveCameraStream = null;
+          }
+          const video = document.getElementById('live-camera-video');
+          if (video) video.srcObject = null;
+          const modal = document.getElementById('live-camera-modal');
+          if (modal) modal.classList.add('hidden');
+        }
+
+        async function openLiveCamera(target) {
+          liveCameraTarget = target === 'travel' ? 'travel' : 'domestic';
+          const fallbackInput = liveCameraTarget === 'travel'
+            ? document.getElementById('travel-receipt-camera-input')
+            : document.getElementById('receipt-file-input');
+
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            if (fallbackInput) fallbackInput.click();
+            return;
+          }
+          try {
+            if (liveCameraStream) {
+              liveCameraStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+              liveCameraStream = null;
+            }
+            const constraints = {
+              video: {
+                facingMode: { ideal: liveCameraFacing },
+                width: { ideal: 1920 },
+                height: { ideal: 1080 }
+              },
+              audio: false
+            };
+            liveCameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+            const video = document.getElementById('live-camera-video');
+            video.srcObject = liveCameraStream;
+            document.getElementById('live-camera-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+            await video.play();
+          } catch (err) {
+            stopLiveCamera();
+            showToast('無法直接啟動網頁相機，改用系統相機拍照');
+            if (fallbackInput) fallbackInput.click();
+          }
+        }
+
+        document.getElementById('btn-cam-close').addEventListener('click', stopLiveCamera);
+        document.getElementById('btn-cam-flip').addEventListener('click', () => {
+          liveCameraFacing = liveCameraFacing === 'environment' ? 'user' : 'environment';
+          openLiveCamera(liveCameraTarget);
+        });
+        document.getElementById('btn-cam-shutter').addEventListener('click', () => {
+          const video = document.getElementById('live-camera-video');
+          if (!video || !video.videoWidth || !video.videoHeight) return;
+          const canvas = document.createElement('canvas');
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const target = liveCameraTarget;
+          canvas.toBlob((blob) => {
+            stopLiveCamera();
+            if (!blob) return;
+            const file = new File([blob], `receipt_${Date.now()}.jpg`, { type: 'image/jpeg' });
+            if (target === 'travel') handleTravelReceiptFile(file);
+            else handleReceiptFile(file);
+          }, 'image/jpeg', 0.92);
+        });
+
+        // Receipt Upload & Dropzone (Only 立即拍照 + 從相片庫選擇)
         const fileInput = document.getElementById('receipt-file-input');
-        dropzone.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => {
+        const galleryInput = document.getElementById('receipt-gallery-input');
+        document.getElementById('btn-receipt-camera').addEventListener('click', (e) => {
+          e.stopPropagation();
+          liveCameraFacing = 'environment';
+          openLiveCamera('domestic');
+        });
+        document.getElementById('btn-receipt-re-camera').addEventListener('click', (e) => {
+          e.stopPropagation();
+          liveCameraFacing = 'environment';
+          openLiveCamera('domestic');
+        });
+        const onReceiptSelected = (e) => {
           if (e.target.files && e.target.files[0]) {
             handleReceiptFile(e.target.files[0]);
             e.target.value = '';
           }
-        });
+        };
+        fileInput.addEventListener('change', onReceiptSelected);
+        galleryInput.addEventListener('change', onReceiptSelected);
 
         // Sample Receipts
         document.querySelectorAll('.receipt-sample-btn').forEach(btn => {
@@ -5595,11 +5725,20 @@ ${itemRows.join('\n')}
           };
           travelRecognition.start();
         });
-        document.getElementById('travel-receipt-input').addEventListener('change', (e) => {
+        const travelCamInput = document.getElementById('travel-receipt-camera-input');
+        const travelGalleryInput = document.getElementById('travel-receipt-input');
+        document.getElementById('btn-travel-camera').addEventListener('click', (e) => {
+          e.stopPropagation();
+          liveCameraFacing = 'environment';
+          openLiveCamera('travel');
+        });
+        const onTravelReceiptSelected = (e) => {
           const f = e.target.files && e.target.files[0];
           if (f) handleTravelReceiptFile(f);
           e.target.value = '';
-        });
+        };
+        travelCamInput.addEventListener('change', onTravelReceiptSelected);
+        travelGalleryInput.addEventListener('change', onTravelReceiptSelected);
         document.querySelectorAll('.travel-receipt-sample').forEach(btn => {
           btn.addEventListener('click', () => {
             const sample = FOREIGN_SAMPLE_RECEIPTS[btn.dataset.travelSample];
