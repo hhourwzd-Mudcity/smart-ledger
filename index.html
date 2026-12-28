@@ -797,6 +797,20 @@
             </div>
           </div>
         </div>
+
+        <!-- Category Filter Bar for Per-Category Averages & Trends -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-pink-100/80">
+          <span class="text-xs font-medium text-slate-500 mr-1">統計類別：</span>
+          <button type="button" data-analytics-cat="all" class="analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition">全部類別</button>
+          <button type="button" data-analytics-cat="食" class="analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">食</button>
+          <button type="button" data-analytics-cat="衣" class="analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">衣</button>
+          <button type="button" data-analytics-cat="住" class="analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">住</button>
+          <button type="button" data-analytics-cat="行" class="analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">行</button>
+          <button type="button" data-analytics-cat="育" class="analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">育</button>
+          <button type="button" data-analytics-cat="樂" class="analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">樂</button>
+          <button type="button" data-analytics-cat="醫" class="analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">醫</button>
+          <button type="button" data-analytics-cat="其他" class="analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">其他</button>
+        </div>
       </div>
 
       <!-- Period Summary Strip -->
@@ -1619,6 +1633,9 @@
       let activeFilterCat = 'all';
       let activeFilterPay = 'all';
       let analyticsMonth = 'all';
+      let analyticsCategory = 'all'; // 'all' | '食' | '衣' | ...
+      const LEDGER_PAGE_SIZE = 20;
+      let ledgerVisibleLimit = LEDGER_PAGE_SIZE;
       let analyticsTimeMode = 'month'; // 'month' | 'range'
       let analyticsDateStart = '';
       let analyticsDateEnd = '';
@@ -2387,7 +2404,9 @@
           return;
         }
 
-        listEl.innerHTML = filtered.map(tx => {
+        const visibleList = filtered.slice(0, ledgerVisibleLimit);
+        const remainingCount = Math.max(0, filtered.length - visibleList.length);
+        const cardsHtml = visibleList.map(tx => {
           const visibleItems = activeFilterCat === 'all'
             ? tx.items
             : tx.items.filter(it => it.category === activeFilterCat);
@@ -2453,6 +2472,27 @@
           `;
         }).join('');
 
+        const pagerHtml = remainingCount > 0 ? `
+          <div class="kawaii-card rounded-2xl border border-pink-100 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white/80">
+            <span class="text-xs text-slate-500 font-medium">目前顯示最新 <strong class="text-slate-800">${visibleList.length}</strong> 筆（尚有 ${remainingCount} 筆未展開，共 ${filtered.length} 筆）</span>
+            <div class="flex items-center gap-2">
+              <button id="btn-ledger-load-more" type="button"
+                class="px-3.5 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold shadow-xs transition">
+                載入更多 ${Math.min(LEDGER_PAGE_SIZE, remainingCount)} 筆
+              </button>
+              <button id="btn-ledger-show-all" type="button"
+                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                顯示全部 (${filtered.length})
+              </button>
+            </div>
+          </div>
+        ` : (filtered.length > LEDGER_PAGE_SIZE ? `
+          <div class="text-center py-2">
+            <span class="text-[11px] text-slate-400">已顯示全部 ${filtered.length} 筆明細</span>
+          </div>
+        ` : '');
+
+        listEl.innerHTML = cardsHtml + pagerHtml;
         if (window.lucide) lucide.createIcons();
       }
 
@@ -2502,53 +2542,74 @@
         }
         if (trendPanel) trendPanel.classList.add('hidden');
 
-        // Filter scopedTx & stats by Monthly or Custom Date Range
-        const scopedTx = getAnalyticsScopedTransactions();
-        const periodStat = computeStatsForTransactions(scopedTx);
-        totals = periodStat.cats;
-        grandTotal = periodStat.total;
+        // Sync category pill styles
+        document.querySelectorAll('.analytics-cat-btn').forEach(btn => {
+          const active = btn.dataset.analyticsCat === analyticsCategory;
+          btn.className = active
+            ? 'analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-xs transition'
+            : 'analytics-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        });
 
-        // Render Period Summary Strip
+        // Filter scopedTx & stats by Monthly/Custom Date Range AND optional Category
+        const scopedTx = getAnalyticsScopedTransactions();
+        const allCatStat = computeStatsForTransactions(scopedTx, 'all');
+        const focusedStat = analyticsCategory === 'all'
+          ? allCatStat
+          : computeStatsForTransactions(scopedTx, analyticsCategory);
+        totals = allCatStat.cats;
+        grandTotal = allCatStat.total;
+        const daySpan = getAnalyticsDaySpan(scopedTx);
+
+        // Render Period Summary Strip (automatically scoped to chosen category!)
         const summaryStrip = document.getElementById('analytics-period-summary');
         if (summaryStrip) {
           summaryStrip.classList.remove('hidden');
           const periodLabel = getAnalyticsPeriodLabel();
-          const daySpan = getAnalyticsDaySpan(scopedTx);
-          const avgPerDay = daySpan > 0 ? Math.round(grandTotal / daySpan) : 0;
-          const cardPct = grandTotal > 0 ? Math.round((periodStat.cardTotal / grandTotal) * 100) : 0;
+          const catPrefix = analyticsCategory === 'all' ? '' : `【${analyticsCategory}】`;
+          const focusTotal = focusedStat.total;
+          const avgPerDay = daySpan > 0 ? Math.round(focusTotal / daySpan) : 0;
+          const avgPerItem = focusedStat.itemCount > 0 ? Math.round(focusTotal / focusedStat.itemCount) : 0;
+          const avgPerTx = focusedStat.txCount > 0 ? Math.round(focusTotal / focusedStat.txCount) : 0;
+          const cardPct = focusTotal > 0 ? Math.round((focusedStat.cardTotal / focusTotal) * 100) : 0;
+          const sharePct = grandTotal > 0 ? ((focusTotal / grandTotal) * 100).toFixed(1) : '0.0';
           summaryStrip.innerHTML = `
             <div class="kawaii-card rounded-2xl border p-3.5">
-              <div class="text-[11px] font-medium text-slate-500 truncate">${escapeHtml(periodLabel)}</div>
-              <div class="text-lg font-extrabold text-[#5c3d35] mt-0.5">${formatCurrency(grandTotal)}</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">期間總支出</div>
+              <div class="text-[11px] font-medium text-slate-500 truncate">${escapeHtml(catPrefix + periodLabel)}</div>
+              <div class="text-lg font-extrabold text-[#5c3d35] mt-0.5">${formatCurrency(focusTotal)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${analyticsCategory === 'all' ? '期間總支出' : `佔期間總支出 ${sharePct}%`}</div>
             </div>
             <div class="kawaii-card rounded-2xl border p-3.5">
-              <div class="text-[11px] font-medium text-slate-500">消費筆數 / 品項</div>
-              <div class="text-lg font-extrabold text-pink-600 mt-0.5">${scopedTx.length} <span class="text-xs font-semibold text-slate-400">筆 / ${periodStat.itemCount} 項</span></div>
-              <div class="text-[10px] text-slate-400 mt-0.5">${scopedTx.length === 0 ? '此區間尚無紀錄' : '均筆 ' + formatCurrency(Math.round(grandTotal / scopedTx.length))}</div>
+              <div class="text-[11px] font-medium text-slate-500">${escapeHtml(catPrefix)}平均單次 / 單項</div>
+              <div class="text-lg font-extrabold text-pink-600 mt-0.5">${formatCurrency(analyticsCategory === 'all' ? avgPerTx : avgPerItem)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${focusedStat.txCount === 0 ? '此條件尚無紀錄' : `${focusedStat.txCount} 筆 / ${focusedStat.itemCount} 項 · 均筆 ${formatCurrency(avgPerTx)}`}</div>
             </div>
             <div class="kawaii-card rounded-2xl border p-3.5">
-              <div class="text-[11px] font-medium text-slate-500">平均每日花費</div>
+              <div class="text-[11px] font-medium text-slate-500">${escapeHtml(catPrefix)}平均每日花費</div>
               <div class="text-lg font-extrabold text-emerald-600 mt-0.5">${formatCurrency(avgPerDay)}</div>
               <div class="text-[10px] text-slate-400 mt-0.5">橫跨 ${daySpan} 天計算</div>
             </div>
             <div class="kawaii-card rounded-2xl border p-3.5">
-              <div class="text-[11px] font-medium text-slate-500">刷卡 / 現金</div>
+              <div class="text-[11px] font-medium text-slate-500">${escapeHtml(catPrefix)}刷卡 / 現金</div>
               <div class="text-lg font-extrabold text-sky-600 mt-0.5">${cardPct}% <span class="text-xs font-semibold text-slate-400">刷卡</span></div>
-              <div class="text-[10px] text-slate-400 mt-0.5">刷卡 ${formatCurrency(periodStat.cardTotal)} · 現金 ${formatCurrency(periodStat.cashTotal)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">刷卡 ${formatCurrency(focusedStat.cardTotal)} · 現金 ${formatCurrency(focusedStat.cashTotal)}</div>
             </div>
           `;
         }
 
-        // Build location aggregation
+        // Build location aggregation (respecting analyticsCategory!)
         const locMap = {};
         scopedTx.forEach(tx => {
+          const matchingItems = (tx.items || []).filter(it => {
+            const cat = CATEGORIES.includes(it.category) ? it.category : '其他';
+            return analyticsCategory === 'all' || cat === analyticsCategory;
+          });
+          if (matchingItems.length === 0) return;
           const locName = (tx.merchant || '未命名地點').trim();
           if (!locMap[locName]) {
             locMap[locName] = { name: locName, total: 0, visits: 0, itemCount: 0, cats: new Set() };
           }
           locMap[locName].visits += 1;
-          (tx.items || []).forEach(it => {
+          matchingItems.forEach(it => {
             const amt = Number(it.amount) || 0;
             const cat = CATEGORIES.includes(it.category) ? it.category : '其他';
             locMap[locName].total += amt;
@@ -2559,7 +2620,7 @@
         const sortedLocations = Object.values(locMap).sort((a, b) => b.total - a.total);
 
         document.getElementById('analytics-summary-hint').textContent =
-          `共 ${sortedLocations.length} 個消費地點 · ${scopedTx.length} 筆消費`;
+          `${analyticsCategory === 'all' ? '' : `【${analyticsCategory}】`}共 ${sortedLocations.length} 個消費地點 · ${focusedStat.txCount} 筆消費`;
 
         // Toggle active panels & switcher styles
         document.querySelectorAll('.analytics-mode-btn').forEach(btn => {
@@ -2597,11 +2658,15 @@
             }
           });
 
-          // 2. Daily Bar Chart
+          // 2. Daily Bar Chart (respects analyticsCategory!)
           const dailyMap = {};
           scopedTx.forEach(tx => {
-            const sum = tx.items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
-            dailyMap[tx.date] = (dailyMap[tx.date] || 0) + sum;
+            const sum = (tx.items || []).reduce((s, it) => {
+              const cat = CATEGORIES.includes(it.category) ? it.category : '其他';
+              if (analyticsCategory !== 'all' && cat !== analyticsCategory) return s;
+              return s + (Number(it.amount) || 0);
+            }, 0);
+            if (sum > 0) dailyMap[tx.date] = (dailyMap[tx.date] || 0) + sum;
           });
           const sortedDates = Object.keys(dailyMap).sort();
           const dailyCtx = document.getElementById('chart-daily').getContext('2d');
@@ -2611,9 +2676,9 @@
             data: {
               labels: sortedDates.map(d => d.slice(5)),
               datasets: [{
-                label: '當日支出 (NT$)',
+                label: analyticsCategory === 'all' ? '當日支出 (NT$)' : `【${analyticsCategory}】當日支出 (NT$)`,
                 data: sortedDates.map(d => dailyMap[d]),
-                backgroundColor: '#10b981',
+                backgroundColor: analyticsCategory === 'all' ? '#10b981' : (CAT_STYLES[analyticsCategory]?.color || '#10b981'),
                 borderRadius: 8,
                 maxBarThickness: 42
               }]
@@ -2621,7 +2686,7 @@
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
+              plugins: { legend: { display: analyticsCategory !== 'all' } },
               scales: {
                 y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
                 x: { grid: { display: false } }
@@ -2629,21 +2694,95 @@
             }
           });
 
-          // 3. Category Breakdown List
+          // 3. Category Breakdown List (with per-category averages + expandable itemized details for the selected period!)
+          const catItemEntries = {};
+          CATEGORIES.forEach(c => { catItemEntries[c] = []; });
+          scopedTx.forEach(tx => {
+            const sym = tx.isTravel && CURRENCY_META[tx.currency] ? CURRENCY_META[tx.currency].symbol : '';
+            (tx.items || []).forEach(it => {
+              const c = CATEGORIES.includes(it.category) ? it.category : '其他';
+              catItemEntries[c].push({
+                txId: tx.id,
+                date: tx.date || '',
+                merchant: tx.merchant || '未命名店家',
+                paymentMethod: tx.paymentMethod === 'card' ? 'card' : 'cash',
+                name: it.name || '未命名品項',
+                amount: Number(it.amount) || 0,
+                isTravel: Boolean(tx.isTravel),
+                currency: tx.currency || '',
+                origSymbol: sym,
+                originalAmount: Number(it.originalAmount) || 0,
+                originalText: it.originalText || ''
+              });
+            });
+          });
+          CATEGORIES.forEach(c => {
+            catItemEntries[c].sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.amount - a.amount));
+          });
+
           const breakdownEl = document.getElementById('category-breakdown-list');
+          const periodLabelText = getAnalyticsPeriodLabel();
           breakdownEl.innerHTML = CATEGORIES.map(c => {
             const val = totals[c];
+            const itemsForCat = catItemEntries[c] || [];
+            const cnt = itemsForCat.length;
+            const avgItem = cnt > 0 ? Math.round(val / cnt) : 0;
+            const avgDaily = daySpan > 0 ? Math.round(val / daySpan) : 0;
             const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : '0.0';
-            return `
-              <div class="py-3 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-9 h-9 rounded-xl border flex items-center justify-center text-xs font-bold shrink-0 ${CAT_STYLES[c].badge}">${c}</span>
-                  <div class="min-w-0">
-                    <div class="text-sm font-semibold text-slate-900">${c} <span class="text-xs font-normal text-slate-400">· ${CAT_META[c].subtitle}</span></div>
-                    <div class="text-xs text-slate-400">佔總支出 ${pct}%</div>
-                  </div>
+            const isSelected = analyticsCategory === c;
+
+            const expandedDrawerHtml = isSelected ? `
+              <div class="mt-2 mb-3 rounded-xl border border-pink-200/80 bg-[#fffaf8] overflow-hidden shadow-xs">
+                <div class="px-3 py-2 bg-pink-50/70 border-b border-pink-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span class="font-bold text-[#5c3d35]">📋 ${escapeHtml(periodLabelText)}「${c}」消費細項（共 ${cnt} 項）</span>
+                  <span class="font-bold text-pink-600">小計 ${formatCurrency(val)}</span>
                 </div>
-                <div class="text-sm font-bold text-slate-900 shrink-0">${formatCurrency(val)}</div>
+                ${cnt === 0 ? `
+                  <div class="py-5 text-center text-xs text-slate-400">此期間尚無「${c}」類別的消費細項</div>
+                ` : `
+                  <div class="max-h-72 overflow-y-auto divide-y divide-pink-100/70 px-3">
+                    ${itemsForCat.map(entry => `
+                      <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                        <div class="min-w-0">
+                          <div class="font-semibold text-slate-800 truncate">${escapeHtml(entry.name)}</div>
+                          <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span>${escapeHtml(entry.date)}</span>
+                            <span>·</span>
+                            <span class="truncate max-w-[160px] sm:max-w-[240px]">${escapeHtml(entry.merchant)}</span>
+                            <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold ${entry.paymentMethod === 'card' ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700'}">${entry.paymentMethod === 'card' ? '💳刷卡' : '💵現金'}</span>
+                          </div>
+                          ${entry.originalText ? `<div class="text-[10px] text-sky-600 truncate mt-0.5">原文：${escapeHtml(entry.originalText)}</div>` : ''}
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="font-bold text-slate-900">${formatCurrency(entry.amount)}</div>
+                          ${entry.isTravel && entry.originalAmount > 0 ? `<div class="text-[10px] text-sky-700 font-medium">${entry.origSymbol}${entry.originalAmount.toLocaleString()} ${escapeHtml(entry.currency)}</div>` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            ` : '';
+
+            return `
+              <div class="py-1">
+                <button type="button" data-breakdown-cat="${c}"
+                  class="w-full text-left py-3 px-2.5 rounded-xl flex items-center justify-between gap-4 transition ${isSelected ? 'bg-pink-50/90 ring-1 ring-pink-200' : 'hover:bg-slate-50'}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl border flex items-center justify-center text-xs font-bold shrink-0 ${CAT_STYLES[c].badge}">${c}</span>
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold text-slate-900">${c} <span class="text-xs font-normal text-slate-400">· ${CAT_META[c].subtitle}</span></div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">
+                        佔 ${pct}% · ${cnt} 項 · 均項 <strong class="text-slate-700">${formatCurrency(avgItem)}</strong> · 日均 <strong class="text-emerald-700">${formatCurrency(avgDaily)}</strong>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-sm font-bold text-slate-900">${formatCurrency(val)}</div>
+                    <div class="text-[10px] text-pink-500 font-medium">${isSelected ? '▲ 收合細項' : '▼ 展開細項'}</div>
+                  </div>
+                </button>
+                ${expandedDrawerHtml}
               </div>
             `;
           }).join('');
@@ -3575,30 +3714,43 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       }
 
-      function computeStatsForTransactions(txList) {
+      function computeStatsForTransactions(txList, filterCat = 'all') {
         const cats = {};
-        CATEGORIES.forEach(c => { cats[c] = 0; });
+        const catItemCounts = {};
+        const catTxCounts = {};
+        CATEGORIES.forEach(c => { cats[c] = 0; catItemCounts[c] = 0; catTxCounts[c] = 0; });
         let total = 0;
         let cardTotal = 0;
         let cashTotal = 0;
         let itemCount = 0;
+        let txCount = 0;
         const merchants = {};
         (txList || []).forEach(tx => {
           const mName = (tx.merchant || '未命名店家').trim();
           let txSum = 0;
+          let matchedInTx = false;
+          const seenCatsInTx = new Set();
           (tx.items || []).forEach(it => {
             const amt = Number(it.amount) || 0;
             const c = CATEGORIES.includes(it.category) ? it.category : '其他';
+            if (filterCat !== 'all' && c !== filterCat) return;
             cats[c] += amt;
+            catItemCounts[c] += 1;
+            seenCatsInTx.add(c);
             total += amt;
             txSum += amt;
             itemCount += 1;
+            matchedInTx = true;
           });
-          merchants[mName] = (merchants[mName] || 0) + txSum;
-          if (tx.paymentMethod === 'card') cardTotal += txSum;
-          else cashTotal += txSum;
+          if (matchedInTx) {
+            txCount += 1;
+            seenCatsInTx.forEach(c => { catTxCounts[c] += 1; });
+            merchants[mName] = (merchants[mName] || 0) + txSum;
+            if (tx.paymentMethod === 'card') cardTotal += txSum;
+            else cashTotal += txSum;
+          }
         });
-        return { total, cats, cardTotal, cashTotal, merchants, itemCount };
+        return { total, cats, catItemCounts, catTxCounts, cardTotal, cashTotal, merchants, itemCount, txCount };
       }
 
       function getAnalyticsScopedTransactions() {
@@ -3728,8 +3880,12 @@
           monthKeys.push(shiftMonth(anchorYm, -i));
         }
 
-        const currentSeries = monthKeys.map(ym => getMonthStats([ym]).total);
-        const yoySeries = monthKeys.map(ym => getMonthStats([shiftMonth(ym, -12)]).total);
+        const getScopedMonthVal = (ym) => {
+          const st = getMonthStats([ym]);
+          return analyticsCategory === 'all' ? st.total : (st.cats[analyticsCategory] || 0);
+        };
+        const currentSeries = monthKeys.map(getScopedMonthVal);
+        const yoySeries = monthKeys.map(ym => getScopedMonthVal(shiftMonth(ym, -12)));
 
         const ctx = document.getElementById('chart-monthly-trend').getContext('2d');
         if (monthlyTrendChart) monthlyTrendChart.destroy();
@@ -3739,7 +3895,7 @@
             labels: monthKeys.map(k => k.slice(2).replace('-', '/')),
             datasets: [
               {
-                label: '選定區間月支出 (NT$)',
+                label: analyticsCategory === 'all' ? '選定區間月支出 (NT$)' : `【${analyticsCategory}】月支出 (NT$)`, 
                 data: currentSeries,
                 borderColor: '#ec4899',
                 backgroundColor: 'rgba(236, 72, 153, 0.14)',
@@ -5414,10 +5570,21 @@ ${itemRows.join('\n')}
 
         document.getElementById('ledger-search').addEventListener('input', (e) => {
           searchQuery = e.target.value;
+          ledgerVisibleLimit = LEDGER_PAGE_SIZE;
           renderLedger();
         });
 
         document.getElementById('ledger-list').addEventListener('click', (e) => {
+          if (e.target.closest('#btn-ledger-load-more')) {
+            ledgerVisibleLimit += LEDGER_PAGE_SIZE;
+            renderLedger();
+            return;
+          }
+          if (e.target.closest('#btn-ledger-show-all')) {
+            ledgerVisibleLimit = transactions.length;
+            renderLedger();
+            return;
+          }
           if (e.target.closest('#btn-go-capture')) {
             switchTab('capture');
             return;
@@ -5799,6 +5966,19 @@ ${itemRows.join('\n')}
         });
         document.querySelectorAll('.range-preset-btn').forEach(btn => {
           btn.addEventListener('click', () => applyDateRangePreset(btn.dataset.rangePreset));
+        });
+        document.querySelectorAll('.analytics-cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            analyticsCategory = btn.dataset.analyticsCat || 'all';
+            renderAll();
+          });
+        });
+        document.getElementById('category-breakdown-list').addEventListener('click', (e) => {
+          const rowBtn = e.target.closest('[data-breakdown-cat]');
+          if (!rowBtn) return;
+          const cat = rowBtn.dataset.breakdownCat;
+          analyticsCategory = (analyticsCategory === cat) ? 'all' : cat;
+          renderAll();
         });
 
         // Floating AI Mascot & Assistant Modal Events
